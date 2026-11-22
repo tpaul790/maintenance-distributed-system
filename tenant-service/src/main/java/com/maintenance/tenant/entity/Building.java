@@ -17,7 +17,6 @@ public class Building {
     @Column(nullable = false)
     private String address;
 
-    // References users(id), which is owned by auth-service, so it is kept as a plain id
     @Column(name = "admin_id", nullable = false)
     private UUID adminId;
 
