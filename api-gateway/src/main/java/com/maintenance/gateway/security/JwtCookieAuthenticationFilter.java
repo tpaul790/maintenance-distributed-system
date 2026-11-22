@@ -59,6 +59,7 @@ public class JwtCookieAuthenticationFilter extends OncePerRequestFilter {
         }
         var auth = UsernamePasswordAuthenticationToken.authenticated(
                 email, null, List.of(new SimpleGrantedAuthority("ROLE_" + role)));
+        auth.setDetails(claims.get("userId", String.class));
         SecurityContextHolder.getContext().setAuthentication(auth);
     }
 }

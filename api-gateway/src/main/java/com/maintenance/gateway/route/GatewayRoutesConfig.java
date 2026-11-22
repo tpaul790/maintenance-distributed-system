@@ -27,6 +27,7 @@ public class GatewayRoutesConfig {
         return route("tenant-service")
                 .route(path("/api/tenants/**"), http())
                 .before(uri(props.routes().tenantServiceUrl()))
+                .before(IdentityHeaders.forward())
                 .filter(guard.forPolicy("tenantService"))
                 .build();
     }
@@ -36,6 +37,7 @@ public class GatewayRoutesConfig {
         return route("utility-service")
                 .route(path("/api/utilities/**"), http())
                 .before(uri(props.routes().utilityServiceUrl()))
+                .before(IdentityHeaders.forward())
                 .filter(guard.forPolicy("utilityService"))
                 .build();
     }
