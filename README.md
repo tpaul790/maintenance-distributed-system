@@ -1,7 +1,6 @@
 # Distributed Maintenance Management System
 
-Microservices: `auth-service` (8081), `tenant-service` (8082), `api-gateway` (8080), `frontend` (3000), PostgreSQL 16 + Liquibase.
-`utility-service` (8083) is a placeholder with plug-in instructions in its README.
+Microservices: `auth-service` (8081), `tenant-service` (8082), `utility-service` (8083), `api-gateway` (8080), `frontend` (3000), PostgreSQL 16 + Liquibase.
 
 ## Run
 
@@ -24,7 +23,6 @@ There is no registration endpoint; users come from the Liquibase seed (`liquibas
 - `POST /api/auth/login` returns `{token,email,role}` and sets the `jwt_token` cookie. `POST /api/auth/logout` clears it.
 - Gateway: `/api/auth/**` public; `/api/tenants/**` ADMIN only (403 for TENANT); `/api/utilities/**` ADMIN + TENANT.
   Missing/invalid JWT → 401 JSON for `/api/**`; browser HTML navigation to other protected paths → 302 to `FRONTEND_URL/login`.
-- Until the utility container exists, authorized calls to `/api/utilities/**` return `503 {"message":"Downstream microservice is not yet deployed"}`.
 
 ```bash
 curl -i -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \
@@ -33,6 +31,6 @@ curl -i -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json
 
 ## Notes
 
-- `JWT_SECRET` (≥ 32 chars) is shared by auth-service and gateway. **Change it outside local development.**
+- `JWT_SECRET` (≥ 32 chars) is shared by auth-service, utility-service, and gateway. **Change it outside local development.**
 - The cookie is intentionally not HttpOnly because the SPA also writes and reads it, as specified.
 - Cookies are scoped per host, not port, so `localhost:3000` and `localhost:8080` share it.
