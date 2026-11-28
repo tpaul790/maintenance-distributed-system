@@ -1,7 +1,7 @@
 # Distributed Maintenance Management System
 
-Microservices: `auth-service` (8081), `api-gateway` (8080), `frontend` (3000), PostgreSQL 16 + Liquibase.
-`tenant-service` (8082) and `utility-service` (8083) are placeholders with plug-in instructions in their READMEs.
+Microservices: `auth-service` (8081), `tenant-service` (8082), `api-gateway` (8080), `frontend` (3000), PostgreSQL 16 + Liquibase.
+`utility-service` (8083) is a placeholder with plug-in instructions in its README.
 
 ## Run
 
@@ -24,7 +24,7 @@ There is no registration endpoint; users come from the Liquibase seed (`liquibas
 - `POST /api/auth/login` returns `{token,email,role}` and sets the `jwt_token` cookie. `POST /api/auth/logout` clears it.
 - Gateway: `/api/auth/**` public; `/api/tenants/**` ADMIN only (403 for TENANT); `/api/utilities/**` ADMIN + TENANT.
   Missing/invalid JWT → 401 JSON for `/api/**`; browser HTML navigation to other protected paths → 302 to `FRONTEND_URL/login`.
-- Until tenant/utility containers exist, authorized calls return `503 {"message":"Downstream microservice is not yet deployed"}`.
+- Until the utility container exists, authorized calls to `/api/utilities/**` return `503 {"message":"Downstream microservice is not yet deployed"}`.
 
 ```bash
 curl -i -X POST localhost:8080/api/auth/login -H 'Content-Type: application/json' \

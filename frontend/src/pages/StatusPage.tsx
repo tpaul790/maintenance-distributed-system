@@ -64,11 +64,10 @@ export default function StatusPage() {
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
           <button
-            onClick={() => test('Tenant Service', '/api/tenants/health')}
-            disabled={busy !== null}
-            className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+            onClick={() => navigate('/tenants')}
+            className="rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700"
           >
-            {busy === 'Tenant Service' ? 'Testing…' : 'Test Tenant Service [Admin Only]'}
+            {session.role === 'ADMIN' ? 'Open Tenant Management' : 'Tenant Management [Admin Only]'}
           </button>
           <button
             onClick={() => test('Utility Service', '/api/utilities/health')}
