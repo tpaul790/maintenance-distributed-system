@@ -71,11 +71,10 @@ export default function StatusPage() {
             {busy === 'Tenant Service' ? 'Testing…' : 'Test Tenant Service [Admin Only]'}
           </button>
           <button
-            onClick={() => test('Utility Service', '/api/utilities/health')}
-            disabled={busy !== null}
-            className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+            onClick={() => navigate('/utilities')}
+            className="rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
           >
-            {busy === 'Utility Service' ? 'Testing…' : 'Test Utility Service [Admin & Tenant]'}
+            Open Utilities &amp; Billing
           </button>
         </div>
 

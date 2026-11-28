@@ -63,6 +63,7 @@ services:
     container_name: maintenance-api-gateway
     depends_on:
       - auth-service
+      - utility-service
     environment:
       SERVER_PORT: 8080
       AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
@@ -106,28 +107,24 @@ services:
     networks:
       - maintenance-net
 
-  # ---------------------------------------------------------------------------
-  # EXTENSION POINT: utility-service (Utility & Billing: index_logs, bills)
-  # Same procedure; gateway routes /api/utilities/** to UTILITY_SERVICE_URL
-  # (default http://utility-service:8083).
-  # ---------------------------------------------------------------------------
-  # utility-service:
-  #   build: ./utility-service
-  #   container_name: maintenance-utility-service
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     liquibase:
-  #       condition: service_completed_successfully
-  #   environment:
-  #     SERVER_PORT: 8083
-  #     DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-maintenance_db}
-  #     DB_USERNAME: ${POSTGRES_USER:-postgres}
-  #     DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
-  #   ports:
-  #     - "8083:8083"
-  #   networks:
-  #     - maintenance-net
+  utility-service:
+    build: ./utility-service
+    container_name: maintenance-utility-service
+    depends_on:
+      postgres:
+        condition: service_healthy
+      liquibase:
+        condition: service_completed_successfully
+    environment:
+      SERVER_PORT: 8083
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-maintenance_db}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      JWT_SECRET: ${JWT_SECRET:-change-me-please-use-a-long-random-secret-at-least-32-chars}
+    ports:
+      - "8083:8083"
+    networks:
+      - maintenance-net
 
 networks:
   maintenance-net:
