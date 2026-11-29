@@ -20,6 +20,15 @@ export interface Apartment {
   userId: string | null;
 }
 
+export interface ApartmentOverview {
+  id: string;
+  number: string;
+  usableArea: number;
+  occupants: number;
+  entrance: Entrance;
+  userId: string | null;
+}
+
 export interface ApartmentInput {
   number: string;
   usableArea: number;
@@ -64,6 +73,10 @@ export async function updateApartment(id: string, input: ApartmentInput): Promis
 
 export async function deleteApartment(id: string): Promise<void> {
   await api.delete(`/api/tenants/apartments/${id}`);
+}
+
+export async function getApartmentOverview(id: string): Promise<ApartmentOverview> {
+  return (await api.get<ApartmentOverview>(`/api/tenants/apartments/${id}`)).data;
 }
 
 export function errorStatus(err: unknown): number | undefined {

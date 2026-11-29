@@ -9,6 +9,7 @@ import AdminOverview from './pages/admin/AdminOverview';
 import Overview from './pages/admin/Overview';
 import Entrances from './pages/admin/Entrances';
 import Apartments from './pages/admin/Apartments';
+import ApartmentDetails from './pages/admin/ApartmentDetails';
 import Utilities from './pages/admin/Utilities';
 
 function Home() {
@@ -25,6 +26,7 @@ export default function App() {
         <Route index element={<Overview />} />
         <Route path="entrances" element={<Entrances />} />
         <Route path="apartments" element={<Apartments />} />
+        <Route path="apartments/:id" element={<ApartmentDetails />} />
         <Route path="utilities" element={<Utilities />} />
         <Route path="session" element={<SessionStatus />} />
       </Route>

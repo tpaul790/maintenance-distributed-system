@@ -1,5 +1,6 @@
 package com.maintenance.tenant.controller;
 
+import com.maintenance.tenant.dto.ApartmentOverviewResponse;
 import com.maintenance.tenant.dto.ApartmentResponse;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
@@ -39,6 +40,11 @@ public class ApartmentController {
         return apartmentService.listByEntrance(adminId, entranceId).stream()
                 .map(ApartmentResponse::from)
                 .toList();
+    }
+
+    @GetMapping("/{id}")
+    public ApartmentOverviewResponse overview(@RequestHeader(USER_ID_HEADER) UUID adminId, @PathVariable UUID id) {
+        return apartmentService.overview(adminId, id);
     }
 
     @PostMapping

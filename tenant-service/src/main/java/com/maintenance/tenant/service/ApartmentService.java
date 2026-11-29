@@ -1,5 +1,6 @@
 package com.maintenance.tenant.service;
 
+import com.maintenance.tenant.dto.ApartmentOverviewResponse;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
 import com.maintenance.tenant.entity.Apartment;
@@ -30,6 +31,12 @@ public class ApartmentService {
     }
 
     @Transactional(readOnly = true)
+    public ApartmentOverviewResponse overview(UUID adminId, UUID apartmentId) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        return toOverview(getBuildingApartment(apartmentId, building.getId()), building.getId());
+    }
+
+    @Transactional(readOnly = true)
     public List<Apartment> listByEntrance(UUID adminId, UUID entranceId) {
         Building building = buildingService.getBuildingByAdminId(adminId);
         Entrance entrance = entranceService.getBuildingEntrance(entranceId, building.getId());
@@ -53,8 +60,7 @@ public class ApartmentService {
     @Transactional
     public Apartment update(UUID adminId, UUID apartmentId, UpdateApartmentRequest request) {
         Building building = buildingService.getBuildingByAdminId(adminId);
-        Apartment apartment = apartmentRepository.findByIdAndBuildingId(apartmentId, building.getId())
-                .orElseThrow(ApartmentNotFoundException::new);
+        Apartment apartment = getBuildingApartment(apartmentId, building.getId());
 
         String number = request.number().trim();
         if (apartmentRepository.existsByEntranceIdAndNumberAndIdNot(apartment.getEntranceId(), number, apartmentId)) {
@@ -70,9 +76,18 @@ public class ApartmentService {
     @Transactional
     public void delete(UUID adminId, UUID apartmentId) {
         Building building = buildingService.getBuildingByAdminId(adminId);
-        Apartment apartment = apartmentRepository.findByIdAndBuildingId(apartmentId, building.getId())
-                .orElseThrow(ApartmentNotFoundException::new);
+        Apartment apartment = getBuildingApartment(apartmentId, building.getId());
         apartmentRepository.delete(apartment);
         apartmentRepository.flush();
+    }
+
+    private Apartment getBuildingApartment(UUID apartmentId, UUID buildingId) {
+        return apartmentRepository.findByIdAndBuildingId(apartmentId, buildingId)
+                .orElseThrow(ApartmentNotFoundException::new);
+    }
+
+    private ApartmentOverviewResponse toOverview(Apartment apartment, UUID buildingId) {
+        Entrance entrance = entranceService.getBuildingEntrance(apartment.getEntranceId(), buildingId);
+        return ApartmentOverviewResponse.from(apartment, entrance);
     }
 }

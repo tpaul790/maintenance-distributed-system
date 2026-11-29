@@ -1,5 +1,5 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   Apartment,
   Entrance,
@@ -313,6 +313,12 @@ export default function Apartments() {
                             </div>
                           ) : (
                             <div className="inline-flex items-center gap-2">
+                              <Link
+                                to={`/manage/apartments/${apartment.id}`}
+                                className="rounded-md border border-emerald-200 px-2.5 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-50"
+                              >
+                                View
+                              </Link>
                               <button
                                 type="button"
                                 onClick={() => openEdit(apartment)}
