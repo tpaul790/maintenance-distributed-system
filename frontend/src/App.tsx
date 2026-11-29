@@ -9,6 +9,7 @@ import UtilityBillingPage from './pages/UtilityBillingPage';
 =======
 import AdminOverview from './pages/admin/AdminOverview';
 import Overview from './pages/admin/Overview';
+import Entrances from './pages/admin/Entrances';
 
 function Home() {
   return getSession()?.role === 'ADMIN' ? <Navigate to="/manage" replace /> : <StatusPage />;
@@ -27,6 +28,7 @@ export default function App() {
       <Route path="/" element={<Required auth><Home /></Required>} />
       <Route path="/manage" element={<Required auth role="admin"><AdminOverview /></Required>}>
         <Route index element={<Overview />} />
+        <Route path="entrances" element={<Entrances />} />
         <Route path="session" element={<SessionStatus />} />
       </Route>
 >>>>>>> f58a35f (add admin frontend base UI)

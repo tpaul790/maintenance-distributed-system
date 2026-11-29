@@ -3,6 +3,7 @@ import Sidebar, { SidebarItem } from '../../components/Sidebar';
 
 const ITEMS: SidebarItem[] = [
   { label: 'Prezentare generală', to: '/manage', end: true },
+  { label: 'Scări de bloc', to: '/manage/entrances' },
   { label: 'Starea sesiunii', to: '/manage/session' },
 ];
 
