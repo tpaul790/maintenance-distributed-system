@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { api } from '../../api/client';
 
@@ -70,7 +71,15 @@ export default function Entrances() {
             <tbody className="divide-y divide-slate-200">
               {state.entrances.map((entrance) => (
                 <tr key={entrance.id} className="hover:bg-slate-50">
-                  <td className="px-4 py-3 font-medium text-slate-900">{entrance.name}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">
+                    <Link
+                      to={`/manage/entrances/${entrance.id}`}
+                      className="flex items-center justify-between text-slate-900 hover:text-indigo-700"
+                    >
+                      {entrance.name}
+                      <span className="text-xs font-normal text-indigo-600">Vezi apartamentele →</span>
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>

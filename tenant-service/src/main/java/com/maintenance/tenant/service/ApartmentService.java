@@ -1,0 +1,60 @@
+package com.maintenance.tenant.service;
+
+import com.maintenance.tenant.dto.CreateApartmentRequest;
+import com.maintenance.tenant.entity.Apartment;
+import com.maintenance.tenant.entity.Building;
+import com.maintenance.tenant.entity.Entrance;
+import com.maintenance.tenant.exception.ApartmentNotFoundException;
+import com.maintenance.tenant.exception.DuplicateApartmentException;
+import com.maintenance.tenant.repository.ApartmentRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class ApartmentService {
+
+    private final ApartmentRepository apartmentRepository;
+    private final BuildingService buildingService;
+    private final EntranceService entranceService;
+
+    public ApartmentService(ApartmentRepository apartmentRepository,
+                            BuildingService buildingService,
+                            EntranceService entranceService) {
+        this.apartmentRepository = apartmentRepository;
+        this.buildingService = buildingService;
+        this.entranceService = entranceService;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Apartment> listByEntrance(UUID adminId, UUID entranceId) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Entrance entrance = entranceService.getBuildingEntrance(entranceId, building.getId());
+        return apartmentRepository.findByEntranceId(entrance.getId());
+    }
+
+    @Transactional
+    public Apartment create(UUID adminId, CreateApartmentRequest request) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Entrance entrance = entranceService.getBuildingEntrance(request.entranceId(), building.getId());
+
+        String number = request.number().trim();
+        if (apartmentRepository.existsByEntranceIdAndNumber(entrance.getId(), number)) {
+            throw new DuplicateApartmentException(number);
+        }
+
+        return apartmentRepository.save(
+                new Apartment(entrance.getId(), number, request.usableArea(), request.occupants()));
+    }
+
+    @Transactional
+    public void delete(UUID adminId, UUID apartmentId) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Apartment apartment = apartmentRepository.findByIdAndBuildingId(apartmentId, building.getId())
+                .orElseThrow(ApartmentNotFoundException::new);
+        apartmentRepository.delete(apartment);
+        apartmentRepository.flush();
+    }
+}
