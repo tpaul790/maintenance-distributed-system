@@ -42,7 +42,7 @@ export default function SessionStatus() {
   const ok = typeof result?.status === 'number' && result.status < 300;
 
   return (
-    <div className="w-full max-w-xl rounded-2xl bg-white p-8 shadow-xl">
+    <div className="mx-auto w-full max-w-xl rounded-2xl bg-white p-6 shadow-xl">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-xl font-bold text-slate-900">Session status</h1>

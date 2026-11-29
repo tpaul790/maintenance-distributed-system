@@ -22,6 +22,12 @@ public class Entrance {
 
     protected Entrance() {}
 
+    public Entrance(UUID buildingId, String name) {
+        this.id = UUID.randomUUID();
+        this.buildingId = buildingId;
+        this.name = name;
+    }
+
     public UUID getId() {
         return id;
     }

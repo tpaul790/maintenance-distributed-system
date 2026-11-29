@@ -25,5 +25,6 @@ public class Building {
 
     public UUID getId() { return id; }
     public String getAddress() { return address; }
+    public void setAddress(String address) { this.address = address; }
     public UUID getAdminId() { return adminId; }
 }

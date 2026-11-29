@@ -10,4 +10,8 @@ import java.util.UUID;
 public interface EntranceRepository extends JpaRepository<Entrance, UUID> {
     @Query("select e from Entrance e where e.buildingId = :buildingId order by e.name")
     List<Entrance> findByBuildingId(UUID buildingId);
+
+    boolean existsByBuildingIdAndNameIgnoreCase(UUID buildingId, String name);
+
+    boolean existsByBuildingIdAndNameIgnoreCaseAndIdNot(UUID buildingId, String name, UUID id);
 }

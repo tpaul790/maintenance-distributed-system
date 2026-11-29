@@ -12,6 +12,10 @@ public interface ApartmentRepository extends JpaRepository<Apartment, UUID> {
 
     boolean existsByEntranceIdAndNumber(UUID entranceId, String number);
 
+    boolean existsByEntranceIdAndNumberAndIdNot(UUID entranceId, String number, UUID id);
+
+    boolean existsByEntranceId(UUID entranceId);
+
     @Query("select a from Apartment a where a.entranceId = :entranceId order by length(a.number), a.number")
     List<Apartment> findByEntranceId(UUID entranceId);
 

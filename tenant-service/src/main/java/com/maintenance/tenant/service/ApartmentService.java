@@ -1,6 +1,7 @@
 package com.maintenance.tenant.service;
 
 import com.maintenance.tenant.dto.CreateApartmentRequest;
+import com.maintenance.tenant.dto.UpdateApartmentRequest;
 import com.maintenance.tenant.entity.Apartment;
 import com.maintenance.tenant.entity.Building;
 import com.maintenance.tenant.entity.Entrance;
@@ -47,6 +48,23 @@ public class ApartmentService {
 
         return apartmentRepository.save(
                 new Apartment(entrance.getId(), number, request.usableArea(), request.occupants()));
+    }
+
+    @Transactional
+    public Apartment update(UUID adminId, UUID apartmentId, UpdateApartmentRequest request) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Apartment apartment = apartmentRepository.findByIdAndBuildingId(apartmentId, building.getId())
+                .orElseThrow(ApartmentNotFoundException::new);
+
+        String number = request.number().trim();
+        if (apartmentRepository.existsByEntranceIdAndNumberAndIdNot(apartment.getEntranceId(), number, apartmentId)) {
+            throw new DuplicateApartmentException(number);
+        }
+
+        apartment.setNumber(number);
+        apartment.setUsableArea(request.usableArea());
+        apartment.setOccupants(request.occupants());
+        return apartment;
     }
 
     @Transactional

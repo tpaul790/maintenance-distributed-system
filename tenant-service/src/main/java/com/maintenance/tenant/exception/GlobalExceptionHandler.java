@@ -27,8 +27,12 @@ public class GlobalExceptionHandler {
                 .body(Map.of("status", 404, "error", "Not Found", "message", ex.getMessage()));
     }
 
-    @ExceptionHandler(DuplicateApartmentException.class)
-    ResponseEntity<Map<String, Object>> duplicate(DuplicateApartmentException ex) {
+    @ExceptionHandler({
+            DuplicateApartmentException.class,
+            DuplicateEntranceException.class,
+            EntranceNotEmptyException.class
+    })
+    ResponseEntity<Map<String, Object>> conflict(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("status", 409, "error", "Conflict", "message", ex.getMessage()));
     }
