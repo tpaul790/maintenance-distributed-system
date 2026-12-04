@@ -7,7 +7,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public record UpdateApartmentRequest(
-        @NotBlank @Size(min = 3, max = 3) String number,
+        @NotBlank @Size(min = 0, max = 10) String number,
         @NotNull @Positive Double usableArea,
         @NotNull @PositiveOrZero Integer occupants
 ) {

@@ -7,7 +7,6 @@ const ITEMS: AdminTab[] = [
   { label: 'Entrances', to: '/manage/entrances' },
   { label: 'Apartments', to: '/manage/apartments' },
   { label: 'Utilities & Billing', to: '/manage/utilities' },
-  { label: 'Session Status', to: '/manage/session' },
 ];
 
 export default function AdminOverview() {

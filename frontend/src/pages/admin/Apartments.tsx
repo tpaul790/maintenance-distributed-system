@@ -233,6 +233,7 @@ export default function Apartments() {
                       required
                       step="1"
                       min="0"
+                      max="10"
                       value={occupants}
                       onChange={(e) => setOccupants(e.target.value)}
                       placeholder="0"

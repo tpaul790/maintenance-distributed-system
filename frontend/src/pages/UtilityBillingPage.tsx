@@ -100,11 +100,6 @@ export default function UtilityBillingPage() {
 
   if (!session) return <Navigate to="/login" replace />;
 
-  const onLogout = async () => {
-    await logout();
-    navigate('/login', { replace: true });
-  };
-
   const handleLogFilterChange = async (next: { apartmentId: string; month: string }) => {
     setLogAptFilter(next.apartmentId);
     setLogMonthFilter(next.month);
@@ -210,13 +205,6 @@ export default function UtilityBillingPage() {
               className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Back
-            </button>
-            <button
-              type="button"
-              onClick={onLogout}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Logout
             </button>
           </div>
         </header>
