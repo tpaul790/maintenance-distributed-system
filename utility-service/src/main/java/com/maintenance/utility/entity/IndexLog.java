@@ -25,23 +25,23 @@ public class IndexLog {
     @JoinColumn(name = "apartment_id", nullable = false)
     private ApartmentRef apartment;
 
-    @Column(name = "index_apa_rece", nullable = false)
-    private Double indexApaRece;
+    @Column(name = "cold_water_index", nullable = false)
+    private Double coldWaterIndex;
 
-    @Column(name = "index_apa_calda", nullable = false)
-    private Double indexApaCalda;
+    @Column(name = "hot_water_index", nullable = false)
+    private Double hotWaterIndex;
 
-    @Column(name = "data_transmisiei", nullable = false)
-    private LocalDate dataTransmisiei;
+    @Column(name = "submitted_on", nullable = false)
+    private LocalDate submittedOn;
 
     protected IndexLog() {
     }
 
-    public IndexLog(ApartmentRef apartment, Double indexApaRece, Double indexApaCalda, LocalDate dataTransmisiei) {
+    public IndexLog(ApartmentRef apartment, Double coldWaterIndex, Double hotWaterIndex, LocalDate submittedOn) {
         this.apartment = apartment;
-        this.indexApaRece = indexApaRece;
-        this.indexApaCalda = indexApaCalda;
-        this.dataTransmisiei = dataTransmisiei;
+        this.coldWaterIndex = coldWaterIndex;
+        this.hotWaterIndex = hotWaterIndex;
+        this.submittedOn = submittedOn;
     }
 
     public UUID getId() {
@@ -56,27 +56,27 @@ public class IndexLog {
         this.apartment = apartment;
     }
 
-    public Double getIndexApaRece() {
-        return indexApaRece;
+    public Double getColdWaterIndex() {
+        return coldWaterIndex;
     }
 
-    public void setIndexApaRece(Double indexApaRece) {
-        this.indexApaRece = indexApaRece;
+    public void setColdWaterIndex(Double coldWaterIndex) {
+        this.coldWaterIndex = coldWaterIndex;
     }
 
-    public Double getIndexApaCalda() {
-        return indexApaCalda;
+    public Double getHotWaterIndex() {
+        return hotWaterIndex;
     }
 
-    public void setIndexApaCalda(Double indexApaCalda) {
-        this.indexApaCalda = indexApaCalda;
+    public void setHotWaterIndex(Double hotWaterIndex) {
+        this.hotWaterIndex = hotWaterIndex;
     }
 
-    public LocalDate getDataTransmisiei() {
-        return dataTransmisiei;
+    public LocalDate getSubmittedOn() {
+        return submittedOn;
     }
 
-    public void setDataTransmisiei(LocalDate dataTransmisiei) {
-        this.dataTransmisiei = dataTransmisiei;
+    public void setSubmittedOn(LocalDate submittedOn) {
+        this.submittedOn = submittedOn;
     }
 }

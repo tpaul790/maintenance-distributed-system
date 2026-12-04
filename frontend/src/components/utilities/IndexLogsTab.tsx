@@ -33,9 +33,9 @@ export default function IndexLogsTab({
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [apartmentId, setApartmentId] = useState('');
-  const [indexApaRece, setIndexApaRece] = useState('');
-  const [indexApaCalda, setIndexApaCalda] = useState('');
-  const [dataTransmisiei, setDataTransmisiei] = useState(todayIso());
+  const [coldWaterIndex, setColdWaterIndex] = useState('');
+  const [hotWaterIndex, setHotWaterIndex] = useState('');
+  const [submittedOn, setSubmittedOn] = useState(todayIso());
   const [submitting, setSubmitting] = useState(false);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -44,26 +44,26 @@ export default function IndexLogsTab({
     setShowForm(false);
     setEditingId(null);
     setApartmentId('');
-    setIndexApaRece('');
-    setIndexApaCalda('');
-    setDataTransmisiei(todayIso());
+    setColdWaterIndex('');
+    setHotWaterIndex('');
+    setSubmittedOn(todayIso());
   };
 
   const openCreate = () => {
     setEditingId(null);
     setApartmentId(apartmentFilter || apartments[0]?.id || '');
-    setIndexApaRece('');
-    setIndexApaCalda('');
-    setDataTransmisiei(todayIso());
+    setColdWaterIndex('');
+    setHotWaterIndex('');
+    setSubmittedOn(todayIso());
     setShowForm(true);
   };
 
   const openEdit = (log: IndexLogDto) => {
     setEditingId(log.id);
     setApartmentId(log.apartmentId);
-    setIndexApaRece(String(log.indexApaRece));
-    setIndexApaCalda(String(log.indexApaCalda));
-    setDataTransmisiei(log.dataTransmisiei);
+    setColdWaterIndex(String(log.coldWaterIndex));
+    setHotWaterIndex(String(log.hotWaterIndex));
+    setSubmittedOn(log.submittedOn);
     setShowForm(true);
   };
 
@@ -71,9 +71,9 @@ export default function IndexLogsTab({
     e.preventDefault();
     const payload = {
       apartmentId,
-      indexApaRece: Number(indexApaRece),
-      indexApaCalda: Number(indexApaCalda),
-      dataTransmisiei,
+      coldWaterIndex: Number(coldWaterIndex),
+      hotWaterIndex: Number(hotWaterIndex),
+      submittedOn,
     };
     setSubmitting(true);
     try {
@@ -121,7 +121,7 @@ export default function IndexLogsTab({
             <option value="">All accessible apartments</option>
             {apartments.map((a) => (
               <option key={a.id} value={a.id}>
-                {a.scaraDenumire} · Ap. {a.numarApartament}
+                {a.entranceName} · Ap. {a.apartmentNumber}
               </option>
             ))}
           </select>
@@ -181,7 +181,7 @@ export default function IndexLogsTab({
                   </option>
                   {apartments.map((a) => (
                     <option key={a.id} value={a.id}>
-                      {a.scaraDenumire} · Ap. {a.numarApartament}
+                      {a.entranceName} · Ap. {a.apartmentNumber}
                     </option>
                   ))}
                 </select>
@@ -194,8 +194,8 @@ export default function IndexLogsTab({
                   required
                   step="0.01"
                   min="0"
-                  value={indexApaRece}
-                  onChange={(e) => setIndexApaRece(e.target.value)}
+                  value={coldWaterIndex}
+                  onChange={(e) => setColdWaterIndex(e.target.value)}
                   placeholder="0.00"
                   className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
                 />
@@ -208,8 +208,8 @@ export default function IndexLogsTab({
                   required
                   step="0.01"
                   min="0"
-                  value={indexApaCalda}
-                  onChange={(e) => setIndexApaCalda(e.target.value)}
+                  value={hotWaterIndex}
+                  onChange={(e) => setHotWaterIndex(e.target.value)}
                   placeholder="0.00"
                   className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
                 />
@@ -220,8 +220,8 @@ export default function IndexLogsTab({
                 <input
                   type="date"
                   required
-                  value={dataTransmisiei}
-                  onChange={(e) => setDataTransmisiei(e.target.value)}
+                  value={submittedOn}
+                  onChange={(e) => setSubmittedOn(e.target.value)}
                   className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
                 />
               </div>
@@ -273,15 +273,15 @@ export default function IndexLogsTab({
             ) : (
               logs.map((log) => (
                 <tr key={log.id} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3 font-medium text-slate-900">{log.dataTransmisiei}</td>
+                  <td className="px-4 py-3 font-medium text-slate-900">{log.submittedOn}</td>
                   <td className="px-4 py-3 text-slate-700">
-                    {log.scaraDenumire} · Ap. {log.numarApartament}
+                    {log.entranceName} · Ap. {log.apartmentNumber}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {log.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-700">{log.indexApaRece.toFixed(2)} m³</td>
-                  <td className="px-4 py-3 font-mono text-slate-700">{log.indexApaCalda.toFixed(2)} m³</td>
+                  <td className="px-4 py-3 font-mono text-slate-700">{log.coldWaterIndex.toFixed(2)} m³</td>
+                  <td className="px-4 py-3 font-mono text-slate-700">{log.hotWaterIndex.toFixed(2)} m³</td>
                   <td className="px-4 py-3 text-right">
                     {confirmDeleteId === log.id ? (
                       <div className="inline-flex items-center gap-1.5">

@@ -2,7 +2,7 @@ package com.maintenance.utility.domain;
 
 import com.maintenance.utility.entity.ApartmentRef;
 import com.maintenance.utility.entity.IndexLog;
-import com.maintenance.utility.entity.ScaraRef;
+import com.maintenance.utility.entity.EntranceRef;
 import com.maintenance.utility.exception.BadRequestException;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -18,7 +18,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ReadingHistoryTest {
 
     private final ApartmentRef apt = new ApartmentRef(
-            UUID.randomUUID(), new ScaraRef(UUID.randomUUID(), "Scara A"), "1", 52.5, 2, null);
+            UUID.randomUUID(), new EntranceRef(UUID.randomUUID(), "Entrance A"), "1", 52.5, 2, null);
 
     @Test
     void computesFirstReadingAndDeltaUsage() {

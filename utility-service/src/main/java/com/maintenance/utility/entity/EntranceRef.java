@@ -8,28 +8,28 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 @Entity
-@Table(name = "scari")
-public class ScaraRef {
+@Table(name = "entrances")
+public class EntranceRef {
 
     @Id
     private UUID id;
 
-    @Column(nullable = false, length = 100)
-    private String denumire;
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
 
-    protected ScaraRef() {
+    protected EntranceRef() {
     }
 
-    public ScaraRef(UUID id, String denumire) {
+    public EntranceRef(UUID id, String name) {
         this.id = id;
-        this.denumire = denumire;
+        this.name = name;
     }
 
     public UUID getId() {
         return id;
     }
 
-    public String getDenumire() {
-        return denumire;
+    public String getName() {
+        return name;
     }
 }

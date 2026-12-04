@@ -25,9 +25,9 @@ import java.util.UUID;
 public class IndexLogService {
 
     public static final Sort SORT = Sort.by(
-            Sort.Order.desc("dataTransmisiei"),
-            Sort.Order.asc("apartment.scara.denumire"),
-            Sort.Order.asc("apartment.numarApartament")
+            Sort.Order.desc("submittedOn"),
+            Sort.Order.asc("apartment.entrance.name"),
+            Sort.Order.asc("apartment.apartmentNumber")
     );
 
     private final IndexLogRepository logs;
@@ -56,10 +56,10 @@ public class IndexLogService {
     @Transactional
     public IndexLogDto create(AuthenticatedUser user, IndexLogRequest req) {
         ApartmentRef apt = guard.loadApartment(user, req.apartmentId());
-        LocalDate date = req.dataTransmisiei() != null ? req.dataTransmisiei() : LocalDate.now();
+        LocalDate date = req.submittedOn() != null ? req.submittedOn() : LocalDate.now();
         validateReading(apt.getId(), date, req, null);
 
-        IndexLog saved = logs.save(new IndexLog(apt, req.indexApaRece(), req.indexApaCalda(), date));
+        IndexLog saved = logs.save(new IndexLog(apt, req.coldWaterIndex(), req.hotWaterIndex(), date));
         return IndexLogDto.from(saved);
     }
 
@@ -69,14 +69,14 @@ public class IndexLogService {
         guard.assertOwns(user, existing.getApartment());
         ApartmentRef target = guard.loadApartment(user, req.apartmentId());
 
-        LocalDate date = req.dataTransmisiei() != null ? req.dataTransmisiei() : LocalDate.now();
-        ensureUnpublished(existing.getApartment().getId(), YearMonth.from(existing.getDataTransmisiei()), "modify");
+        LocalDate date = req.submittedOn() != null ? req.submittedOn() : LocalDate.now();
+        ensureUnpublished(existing.getApartment().getId(), YearMonth.from(existing.getSubmittedOn()), "modify");
         validateReading(target.getId(), date, req, id);
 
         existing.setApartment(target);
-        existing.setIndexApaRece(req.indexApaRece());
-        existing.setIndexApaCalda(req.indexApaCalda());
-        existing.setDataTransmisiei(date);
+        existing.setColdWaterIndex(req.coldWaterIndex());
+        existing.setHotWaterIndex(req.hotWaterIndex());
+        existing.setSubmittedOn(date);
         return IndexLogDto.from(logs.save(existing));
     }
 
@@ -84,7 +84,7 @@ public class IndexLogService {
     public void delete(AuthenticatedUser user, UUID id) {
         IndexLog existing = loadLog(id);
         guard.assertOwns(user, existing.getApartment());
-        ensureUnpublished(existing.getApartment().getId(), YearMonth.from(existing.getDataTransmisiei()), "delete");
+        ensureUnpublished(existing.getApartment().getId(), YearMonth.from(existing.getSubmittedOn()), "delete");
         logs.delete(existing);
         logs.flush();
     }
@@ -102,7 +102,7 @@ public class IndexLogService {
         if (history.hasReadingIn(ym, ignoreId)) {
             throw new ConflictException("An index reading already exists for this apartment in " + ym);
         }
-        history.assertNotBelowPrevious(date, req.indexApaRece(), req.indexApaCalda(), ignoreId);
+        history.assertNotBelowPrevious(date, req.coldWaterIndex(), req.hotWaterIndex(), ignoreId);
     }
 
     private void ensureUnpublished(UUID apartmentId, YearMonth ym, String action) {

@@ -25,23 +25,23 @@ public class Bill {
     @JoinColumn(name = "apartment_id", nullable = false)
     private ApartmentRef apartment;
 
-    @Column(name = "valoare_totala", nullable = false)
-    private Double valoareTotala;
+    @Column(name = "total_amount", nullable = false)
+    private Double totalAmount;
 
-    @Column(name = "luna_facturare", nullable = false)
-    private LocalDate lunaFacturare;
+    @Column(name = "billing_month", nullable = false)
+    private LocalDate billingMonth;
 
-    @Column(name = "status_trimisa", nullable = false)
-    private Boolean statusTrimisa;
+    @Column(name = "published", nullable = false)
+    private Boolean published;
 
     protected Bill() {
     }
 
-    public Bill(ApartmentRef apartment, Double valoareTotala, LocalDate lunaFacturare, Boolean statusTrimisa) {
+    public Bill(ApartmentRef apartment, Double totalAmount, LocalDate billingMonth, Boolean published) {
         this.apartment = apartment;
-        this.valoareTotala = valoareTotala;
-        this.lunaFacturare = lunaFacturare;
-        this.statusTrimisa = statusTrimisa;
+        this.totalAmount = totalAmount;
+        this.billingMonth = billingMonth;
+        this.published = published;
     }
 
     public UUID getId() {
@@ -52,24 +52,24 @@ public class Bill {
         return apartment;
     }
 
-    public Double getValoareTotala() {
-        return valoareTotala;
+    public Double getTotalAmount() {
+        return totalAmount;
     }
 
-    public void setValoareTotala(Double valoareTotala) {
-        this.valoareTotala = valoareTotala;
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
     }
 
-    public LocalDate getLunaFacturare() {
-        return lunaFacturare;
+    public LocalDate getBillingMonth() {
+        return billingMonth;
     }
 
     /** A published bill is visible to the tenant and can no longer be changed. */
     public boolean isPublished() {
-        return Boolean.TRUE.equals(statusTrimisa);
+        return Boolean.TRUE.equals(published);
     }
 
     public void publish() {
-        this.statusTrimisa = true;
+        this.published = true;
     }
 }

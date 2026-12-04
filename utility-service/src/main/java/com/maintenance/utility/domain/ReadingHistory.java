@@ -18,38 +18,38 @@ public class ReadingHistory {
 
     public ReadingHistory(List<IndexLog> logs) {
         this.logs = logs.stream()
-                .sorted(Comparator.comparing(IndexLog::getDataTransmisiei))
+                .sorted(Comparator.comparing(IndexLog::getSubmittedOn))
                 .toList();
     }
 
     public boolean hasReadingIn(YearMonth month, UUID ignoreId) {
         return logs.stream()
                 .filter(log -> notIgnored(log, ignoreId))
-                .anyMatch(log -> YearMonth.from(log.getDataTransmisiei()).equals(month));
+                .anyMatch(log -> YearMonth.from(log.getSubmittedOn()).equals(month));
     }
 
     public Optional<IndexLog> latestIn(YearMonth month) {
         return logs.stream()
-                .filter(log -> YearMonth.from(log.getDataTransmisiei()).equals(month))
+                .filter(log -> YearMonth.from(log.getSubmittedOn()).equals(month))
                 .reduce((first, second) -> second);
     }
 
     public Optional<IndexLog> latestBefore(LocalDate date, UUID ignoreId) {
         return logs.stream()
                 .filter(log -> notIgnored(log, ignoreId))
-                .filter(log -> log.getDataTransmisiei().isBefore(date))
+                .filter(log -> log.getSubmittedOn().isBefore(date))
                 .reduce((first, second) -> second);
     }
 
     public void assertNotBelowPrevious(LocalDate date, double cold, double hot, UUID ignoreId) {
         latestBefore(date, ignoreId).ifPresent(prev -> {
-            if (cold < prev.getIndexApaRece()) {
+            if (cold < prev.getColdWaterIndex()) {
                 throw new BadRequestException(
-                        "Cold water index cannot be lower than previous reading (" + prev.getIndexApaRece() + ")");
+                        "Cold water index cannot be lower than previous reading (" + prev.getColdWaterIndex() + ")");
             }
-            if (hot < prev.getIndexApaCalda()) {
+            if (hot < prev.getHotWaterIndex()) {
                 throw new BadRequestException(
-                        "Hot water index cannot be lower than previous reading (" + prev.getIndexApaCalda() + ")");
+                        "Hot water index cannot be lower than previous reading (" + prev.getHotWaterIndex() + ")");
             }
         });
     }
@@ -62,10 +62,10 @@ public class ReadingHistory {
         IndexLog current = currentOpt.get();
         Optional<IndexLog> previous = latestBefore(month.atDay(1), current.getId());
 
-        double cold = previous.map(p -> Math.max(0.0, current.getIndexApaRece() - p.getIndexApaRece()))
-                .orElse(current.getIndexApaRece());
-        double hot = previous.map(p -> Math.max(0.0, current.getIndexApaCalda() - p.getIndexApaCalda()))
-                .orElse(current.getIndexApaCalda());
+        double cold = previous.map(p -> Math.max(0.0, current.getColdWaterIndex() - p.getColdWaterIndex()))
+                .orElse(current.getColdWaterIndex());
+        double hot = previous.map(p -> Math.max(0.0, current.getHotWaterIndex() - p.getHotWaterIndex()))
+                .orElse(current.getHotWaterIndex());
         return Optional.of(new WaterUsage(cold, hot));
     }
 

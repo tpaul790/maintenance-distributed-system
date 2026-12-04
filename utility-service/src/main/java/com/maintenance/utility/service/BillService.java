@@ -35,9 +35,9 @@ import java.util.UUID;
 public class BillService {
 
     public static final Sort SORT = Sort.by(
-            Sort.Order.desc("lunaFacturare"),
-            Sort.Order.asc("apartment.scara.denumire"),
-            Sort.Order.asc("apartment.numarApartament")
+            Sort.Order.desc("billingMonth"),
+            Sort.Order.asc("apartment.entrance.name"),
+            Sort.Order.asc("apartment.apartmentNumber")
     );
 
     private final BillRepository bills;
@@ -64,7 +64,7 @@ public class BillService {
     }
 
     @Transactional(readOnly = true)
-    public List<BillDto> list(AuthenticatedUser user, UUID apartmentId, String month, Boolean statusTrimisa) {
+    public List<BillDto> list(AuthenticatedUser user, UUID apartmentId, String month, Boolean published) {
         if (apartmentId != null) {
             guard.loadApartment(user, apartmentId);
         }
@@ -72,7 +72,7 @@ public class BillService {
                 apartmentId,
                 user.isAdmin() ? null : user.id(),
                 guard.parseOptionalMonth(month),
-                user.isAdmin() ? statusTrimisa : Boolean.TRUE
+                user.isAdmin() ? published : Boolean.TRUE
         );
         return bills.findAll(filter.toSpecification(), SORT).stream().map(BillDto::from).toList();
     }
@@ -116,7 +116,7 @@ public class BillService {
                 results.add(BillDto.from(existing));
                 skipped++;
             } else if (recalculate) {
-                existing.setValoareTotala(total);
+                existing.setTotalAmount(total);
                 results.add(BillDto.from(bills.save(existing)));
                 updated++;
             } else {

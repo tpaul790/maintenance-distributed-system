@@ -8,11 +8,11 @@ export interface UtilityHealth {
 
 export interface UtilityApartmentDto {
   id: string;
-  scaraId: string;
-  scaraDenumire: string;
-  numarApartament: string;
-  suprafataUtila: number;
-  numarPersoane: number;
+  entranceId: string;
+  entranceName: string;
+  apartmentNumber: string;
+  usableArea: number;
+  personsCount: number;
   userId: string | null;
   tenantEmail: string | null;
 }
@@ -20,43 +20,43 @@ export interface UtilityApartmentDto {
 export interface IndexLogDto {
   id: string;
   apartmentId: string;
-  scaraId: string;
-  scaraDenumire: string;
-  numarApartament: string;
+  entranceId: string;
+  entranceName: string;
+  apartmentNumber: string;
   userId: string | null;
   tenantEmail: string | null;
-  indexApaRece: number;
-  indexApaCalda: number;
-  dataTransmisiei: string;
+  coldWaterIndex: number;
+  hotWaterIndex: number;
+  submittedOn: string;
 }
 
 export interface IndexLogRequest {
   apartmentId: string;
-  indexApaRece: number;
-  indexApaCalda: number;
-  dataTransmisiei: string;
+  coldWaterIndex: number;
+  hotWaterIndex: number;
+  submittedOn: string;
 }
 
 export interface BillDto {
   id: string;
   apartmentId: string;
-  scaraId: string;
-  scaraDenumire: string;
-  numarApartament: string;
+  entranceId: string;
+  entranceName: string;
+  apartmentNumber: string;
   userId: string | null;
   tenantEmail: string | null;
-  valoareTotala: number;
-  lunaFacturare: string;
+  totalAmount: number;
+  billingMonth: string;
   month: string;
-  statusTrimisa: boolean;
+  published: boolean;
 }
 
 export interface CalculateBillsRequest {
   month: string;
-  pretApaRece: number;
-  pretApaCalda: number;
-  taxaPersoana: number;
-  taxaSuprafata: number;
+  coldWaterPrice: number;
+  hotWaterPrice: number;
+  personFee: number;
+  areaFee: number;
   recalculateDrafts: boolean;
 }
 
@@ -113,13 +113,13 @@ export async function deleteIndexLog(id: string): Promise<void> {
 export async function listBills(filters?: {
   apartmentId?: string;
   month?: string;
-  statusTrimisa?: string;
+  published?: string;
 }): Promise<BillDto[]> {
   const params: Record<string, string> = {};
   if (filters?.apartmentId) params.apartmentId = filters.apartmentId;
   if (filters?.month) params.month = filters.month;
-  if (filters?.statusTrimisa === 'true' || filters?.statusTrimisa === 'false') {
-    params.statusTrimisa = filters.statusTrimisa;
+  if (filters?.published === 'true' || filters?.published === 'false') {
+    params.published = filters.published;
   }
   const { data } = await api.get<BillDto[]>('/api/utilities/bills', { params });
   return data;

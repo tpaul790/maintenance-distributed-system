@@ -16,7 +16,7 @@ interface BillsTabProps {
   apartmentFilter: string;
   monthFilter: string;
   statusFilter: string;
-  onFilterChange: (next: { apartmentId: string; month: string; statusTrimisa: string }) => void;
+  onFilterChange: (next: { apartmentId: string; month: string; published: string }) => void;
   onMutated: (message: string) => Promise<void>;
   onError: (err: unknown) => void;
 }
@@ -37,10 +37,10 @@ export default function BillsTab({
   onError,
 }: BillsTabProps) {
   const [targetMonth, setTargetMonth] = useState(monthFilter || currentMonth());
-  const [pretApaRece, setPretApaRece] = useState('12.50');
-  const [pretApaCalda, setPretApaCalda] = useState('28.00');
-  const [taxaPersoana, setTaxaPersoana] = useState('35.00');
-  const [taxaSuprafata, setTaxaSuprafata] = useState('2.50');
+  const [coldWaterPrice, setColdWaterPrice] = useState('12.50');
+  const [hotWaterPrice, setHotWaterPrice] = useState('28.00');
+  const [personFee, setPersonFee] = useState('35.00');
+  const [areaFee, setAreaFee] = useState('2.50');
   const [calculating, setCalculating] = useState(false);
   const [publishingMonth, setPublishingMonth] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -53,10 +53,10 @@ export default function BillsTab({
     try {
       const res = await calculateBills({
         month: targetMonth,
-        pretApaRece: Number(pretApaRece),
-        pretApaCalda: Number(pretApaCalda),
-        taxaPersoana: Number(taxaPersoana),
-        taxaSuprafata: Number(taxaSuprafata),
+        coldWaterPrice: Number(coldWaterPrice),
+        hotWaterPrice: Number(hotWaterPrice),
+        personFee: Number(personFee),
+        areaFee: Number(areaFee),
         recalculateDrafts: true,
       });
       await onMutated(
@@ -110,7 +110,7 @@ export default function BillsTab({
   const handleDownload = async (bill: BillDto) => {
     setDownloadingId(bill.id);
     try {
-      const fallback = `factura-${bill.scaraDenumire.replace(/\s+/g, '-')}-Ap${bill.numarApartament}-${bill.month}.txt`;
+      const fallback = `bill-${bill.entranceName.replace(/\s+/g, '-')}-Ap${bill.apartmentNumber}-${bill.month}.txt`;
       await downloadBill(bill.id, fallback);
     } catch (err) {
       onError(err);
@@ -155,8 +155,8 @@ export default function BillsTab({
                 required
                 step="0.01"
                 min="0"
-                value={pretApaRece}
-                onChange={(e) => setPretApaRece(e.target.value)}
+                value={coldWaterPrice}
+                onChange={(e) => setColdWaterPrice(e.target.value)}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
@@ -167,8 +167,8 @@ export default function BillsTab({
                 required
                 step="0.01"
                 min="0"
-                value={pretApaCalda}
-                onChange={(e) => setPretApaCalda(e.target.value)}
+                value={hotWaterPrice}
+                onChange={(e) => setHotWaterPrice(e.target.value)}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
@@ -179,8 +179,8 @@ export default function BillsTab({
                 required
                 step="0.01"
                 min="0"
-                value={taxaPersoana}
-                onChange={(e) => setTaxaPersoana(e.target.value)}
+                value={personFee}
+                onChange={(e) => setPersonFee(e.target.value)}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
@@ -191,8 +191,8 @@ export default function BillsTab({
                 required
                 step="0.01"
                 min="0"
-                value={taxaSuprafata}
-                onChange={(e) => setTaxaSuprafata(e.target.value)}
+                value={areaFee}
+                onChange={(e) => setAreaFee(e.target.value)}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
               />
             </div>
@@ -223,14 +223,14 @@ export default function BillsTab({
           aria-label="Filter bills by apartment"
           value={apartmentFilter}
           onChange={(e) =>
-            onFilterChange({ apartmentId: e.target.value, month: monthFilter, statusTrimisa: statusFilter })
+            onFilterChange({ apartmentId: e.target.value, month: monthFilter, published: statusFilter })
           }
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
         >
           <option value="">All accessible apartments</option>
           {apartments.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.scaraDenumire} · Ap. {a.numarApartament}
+              {a.entranceName} · Ap. {a.apartmentNumber}
             </option>
           ))}
         </select>
@@ -240,7 +240,7 @@ export default function BillsTab({
           type="month"
           value={monthFilter}
           onChange={(e) =>
-            onFilterChange({ apartmentId: apartmentFilter, month: e.target.value, statusTrimisa: statusFilter })
+            onFilterChange({ apartmentId: apartmentFilter, month: e.target.value, published: statusFilter })
           }
           className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
@@ -250,7 +250,7 @@ export default function BillsTab({
             aria-label="Filter bills by status"
             value={statusFilter}
             onChange={(e) =>
-              onFilterChange({ apartmentId: apartmentFilter, month: monthFilter, statusTrimisa: e.target.value })
+              onFilterChange({ apartmentId: apartmentFilter, month: monthFilter, published: e.target.value })
             }
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
           >
@@ -263,7 +263,7 @@ export default function BillsTab({
         {hasFilters && (
           <button
             type="button"
-            onClick={() => onFilterChange({ apartmentId: '', month: '', statusTrimisa: '' })}
+            onClick={() => onFilterChange({ apartmentId: '', month: '', published: '' })}
             className="rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
           >
             Clear Filters
@@ -299,16 +299,16 @@ export default function BillsTab({
                 <tr key={bill.id} className="hover:bg-slate-50/70">
                   <td className="px-4 py-3 font-medium text-slate-900">{bill.month}</td>
                   <td className="px-4 py-3 text-slate-700">
-                    {bill.scaraDenumire} · Ap. {bill.numarApartament}
+                    {bill.entranceName} · Ap. {bill.apartmentNumber}
                   </td>
                   <td className="px-4 py-3 text-slate-600">
                     {bill.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
                   </td>
                   <td className="px-4 py-3 font-mono font-semibold text-slate-900">
-                    {bill.valoareTotala.toFixed(2)} RON
+                    {bill.totalAmount.toFixed(2)} RON
                   </td>
                   <td className="px-4 py-3">
-                    {bill.statusTrimisa ? (
+                    {bill.published ? (
                       <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                         Published
                       </span>
@@ -329,7 +329,7 @@ export default function BillsTab({
                         {downloadingId === bill.id ? 'Downloading…' : 'Download'}
                       </button>
 
-                      {isAdmin && !bill.statusTrimisa && (
+                      {isAdmin && !bill.published && (
                         <>
                           <button
                             type="button"

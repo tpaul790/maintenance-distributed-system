@@ -21,10 +21,10 @@ function useApartmentList<T>(apartmentId: string, fetch: (apartmentId: string) =
 }
 
 const fetchIndexLogs = async (apartmentId: string) =>
-  (await listIndexLogs({ apartmentId })).sort((a, b) => b.dataTransmisiei.localeCompare(a.dataTransmisiei));
+  (await listIndexLogs({ apartmentId })).sort((a, b) => b.submittedOn.localeCompare(a.submittedOn));
 
 const fetchBills = async (apartmentId: string) =>
-  (await listBills({ apartmentId })).sort((a, b) => b.lunaFacturare.localeCompare(a.lunaFacturare));
+  (await listBills({ apartmentId })).sort((a, b) => b.billingMonth.localeCompare(a.billingMonth));
 
 function Panel<T>({
   title,
@@ -99,7 +99,7 @@ export default function ApartmentUtilities({ apartmentId }: { apartmentId: strin
     setDownloadingId(bill.id);
     setDownloadError(null);
     try {
-      await downloadBill(bill.id, `bill-${bill.numarApartament}-${bill.month}.txt`);
+      await downloadBill(bill.id, `bill-${bill.apartmentNumber}-${bill.month}.txt`);
     } catch (err) {
       setDownloadError(extractApiError(err).message);
     } finally {
@@ -117,9 +117,9 @@ export default function ApartmentUtilities({ apartmentId }: { apartmentId: strin
         emptyText="No readings submitted yet."
         renderRow={(log) => (
           <tr key={log.id} className="hover:bg-slate-50/70">
-            <td className="px-4 py-3 font-medium text-slate-900">{log.dataTransmisiei}</td>
-            <td className="px-4 py-3 font-mono text-slate-700">{log.indexApaRece.toFixed(2)} m³</td>
-            <td className="px-4 py-3 font-mono text-slate-700">{log.indexApaCalda.toFixed(2)} m³</td>
+            <td className="px-4 py-3 font-medium text-slate-900">{log.submittedOn}</td>
+            <td className="px-4 py-3 font-mono text-slate-700">{log.coldWaterIndex.toFixed(2)} m³</td>
+            <td className="px-4 py-3 font-mono text-slate-700">{log.hotWaterIndex.toFixed(2)} m³</td>
           </tr>
         )}
       />
@@ -135,9 +135,9 @@ export default function ApartmentUtilities({ apartmentId }: { apartmentId: strin
         renderRow={(bill) => (
           <tr key={bill.id} className="hover:bg-slate-50/70">
             <td className="px-4 py-3 font-medium text-slate-900">{bill.month}</td>
-            <td className="px-4 py-3 font-mono text-slate-700">{bill.valoareTotala.toFixed(2)} RON</td>
+            <td className="px-4 py-3 font-mono text-slate-700">{bill.totalAmount.toFixed(2)} RON</td>
             <td className="px-4 py-3">
-              {bill.statusTrimisa ? (
+              {bill.published ? (
                 <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
                   Published
                 </span>

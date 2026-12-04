@@ -17,43 +17,43 @@ public class BillReceiptFormatter {
 
     public DownloadableBill format(Bill bill, ReadingHistory history) {
         ApartmentRef apt = bill.getApartment();
-        YearMonth ym = YearMonth.from(bill.getLunaFacturare());
+        YearMonth ym = YearMonth.from(bill.getBillingMonth());
 
-        String scaraSlug = apt.getScara().getDenumire().replaceAll("[^A-Za-z0-9_-]+", "-");
-        String aptSlug = apt.getNumarApartament().replaceAll("[^A-Za-z0-9_-]+", "-");
-        String filename = String.format("factura-%s-Ap%s-%s.txt", scaraSlug, aptSlug, ym);
+        String entranceSlug = apt.getEntrance().getName().replaceAll("[^A-Za-z0-9_-]+", "-");
+        String aptSlug = apt.getApartmentNumber().replaceAll("[^A-Za-z0-9_-]+", "-");
+        String filename = String.format("bill-%s-Apt%s-%s.txt", entranceSlug, aptSlug, ym);
 
-        String tenantEmail = apt.getUser() != null ? apt.getUser().getEmail() : "Neasociat";
-        String statusLabel = bill.isPublished() ? "PUBLICATA" : "CIORNA (NEPUBLICATA)";
+        String tenantEmail = apt.getUser() != null ? apt.getUser().getEmail() : "Unassigned";
+        String statusLabel = bill.isPublished() ? "PUBLISHED" : "DRAFT (UNPUBLISHED)";
         Optional<IndexLog> currentOpt = history.latestIn(ym);
         Optional<IndexLog> prevOpt = history.latestBefore(ym.atDay(1), currentOpt.map(IndexLog::getId).orElse(null));
 
         StringBuilder sb = new StringBuilder();
         sb.append("============================================================\n");
-        sb.append("              FACTURA DE INTRETINERE\n");
+        sb.append("                 MAINTENANCE BILL\n");
         sb.append("============================================================\n");
-        sb.append(String.format(Locale.US, "ID Factura       : %s%n", bill.getId()));
-        sb.append(String.format(Locale.US, "Luna facturare   : %s (%s)%n", ym, bill.getLunaFacturare()));
+        sb.append(String.format(Locale.US, "Bill ID          : %s%n", bill.getId()));
+        sb.append(String.format(Locale.US, "Billing month    : %s (%s)%n", ym, bill.getBillingMonth()));
         sb.append(String.format(Locale.US, "Status           : %s%n", statusLabel));
         sb.append("------------------------------------------------------------\n");
-        sb.append(String.format(Locale.US, "Scara            : %s%n", apt.getScara().getDenumire()));
-        sb.append(String.format(Locale.US, "Apartament       : %s%n", apt.getNumarApartament()));
-        sb.append(String.format(Locale.US, "Locatar          : %s%n", tenantEmail));
-        sb.append(String.format(Locale.US, "Suprafata utila  : %.2f mp%n", apt.getSuprafataUtila()));
-        sb.append(String.format(Locale.US, "Numar persoane   : %d%n", apt.getNumarPersoane()));
+        sb.append(String.format(Locale.US, "Entrance         : %s%n", apt.getEntrance().getName()));
+        sb.append(String.format(Locale.US, "Apartment        : %s%n", apt.getApartmentNumber()));
+        sb.append(String.format(Locale.US, "Tenant           : %s%n", tenantEmail));
+        sb.append(String.format(Locale.US, "Usable area      : %.2f sqm%n", apt.getUsableArea()));
+        sb.append(String.format(Locale.US, "Persons          : %d%n", apt.getPersonsCount()));
         sb.append("------------------------------------------------------------\n");
         if (currentOpt.isPresent()) {
             IndexLog curr = currentOpt.get();
-            sb.append(String.format(Locale.US, "Index curent (%s): Apa Rece %.2f | Apa Calda %.2f%n",
-                    curr.getDataTransmisiei(), curr.getIndexApaRece(), curr.getIndexApaCalda()));
+            sb.append(String.format(Locale.US, "Current index (%s): Cold water %.2f | Hot water %.2f%n",
+                    curr.getSubmittedOn(), curr.getColdWaterIndex(), curr.getHotWaterIndex()));
             prevOpt.ifPresent(prev -> sb.append(String.format(
-                    Locale.US, "Index anterior (%s): Apa Rece %.2f | Apa Calda %.2f%n",
-                    prev.getDataTransmisiei(), prev.getIndexApaRece(), prev.getIndexApaCalda())));
+                    Locale.US, "Previous index (%s): Cold water %.2f | Hot water %.2f%n",
+                    prev.getSubmittedOn(), prev.getColdWaterIndex(), prev.getHotWaterIndex())));
         } else {
-            sb.append("Index transmis   : Nu exista citire inregistrata pentru aceasta luna\n");
+            sb.append("Submitted index  : No reading recorded for this month\n");
         }
         sb.append("------------------------------------------------------------\n");
-        sb.append(String.format(Locale.US, "TOTAL DE PLATA   : %.2f RON%n", bill.getValoareTotala()));
+        sb.append(String.format(Locale.US, "TOTAL DUE        : %.2f RON%n", bill.getTotalAmount()));
         sb.append("============================================================\n");
 
         return new DownloadableBill(filename, sb.toString());

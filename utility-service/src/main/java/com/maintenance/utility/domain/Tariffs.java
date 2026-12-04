@@ -8,10 +8,10 @@ public record Tariffs(double coldWater, double hotWater, double perPerson, doubl
 
     public static Tariffs from(CalculateBillsRequest req) {
         return new Tariffs(
-                req.pretApaRece() != null ? req.pretApaRece() : DEFAULTS.coldWater(),
-                req.pretApaCalda() != null ? req.pretApaCalda() : DEFAULTS.hotWater(),
-                req.taxaPersoana() != null ? req.taxaPersoana() : DEFAULTS.perPerson(),
-                req.taxaSuprafata() != null ? req.taxaSuprafata() : DEFAULTS.perSqm()
+                req.coldWaterPrice() != null ? req.coldWaterPrice() : DEFAULTS.coldWater(),
+                req.hotWaterPrice() != null ? req.hotWaterPrice() : DEFAULTS.hotWater(),
+                req.personFee() != null ? req.personFee() : DEFAULTS.perPerson(),
+                req.areaFee() != null ? req.areaFee() : DEFAULTS.perSqm()
         );
     }
 }

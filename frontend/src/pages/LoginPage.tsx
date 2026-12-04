@@ -55,7 +55,7 @@ export default function LoginPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-100 to-indigo-100 px-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <h1 className="text-2xl font-bold text-slate-900">Gestiune Întreținere</h1>
+        <h1 className="text-2xl font-bold text-slate-900">Maintenance Management</h1>
         <p className="mt-1 text-sm text-slate-500">Sign in to your account</p>
 
         <form onSubmit={onSubmit} noValidate className="mt-6 space-y-4">

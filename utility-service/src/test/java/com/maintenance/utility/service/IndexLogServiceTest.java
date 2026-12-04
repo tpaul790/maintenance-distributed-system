@@ -6,7 +6,7 @@ import com.maintenance.utility.entity.ApartmentRef;
 import com.maintenance.utility.entity.Bill;
 import com.maintenance.utility.entity.IndexLog;
 import com.maintenance.utility.entity.Role;
-import com.maintenance.utility.entity.ScaraRef;
+import com.maintenance.utility.entity.EntranceRef;
 import com.maintenance.utility.entity.UserRef;
 import com.maintenance.utility.exception.BadRequestException;
 import com.maintenance.utility.exception.ConflictException;
@@ -72,8 +72,8 @@ class IndexLogServiceTest {
         IndexLogDto dto = service().create(tenant, new IndexLogRequest(aptId, 12.5, 6.0, date));
 
         assertThat(dto.id()).isEqualTo(logId);
-        assertThat(dto.indexApaRece()).isEqualTo(12.5);
-        assertThat(dto.indexApaCalda()).isEqualTo(6.0);
+        assertThat(dto.coldWaterIndex()).isEqualTo(12.5);
+        assertThat(dto.hotWaterIndex()).isEqualTo(6.0);
     }
 
     @Test
@@ -151,8 +151,8 @@ class IndexLogServiceTest {
     }
 
     private static ApartmentRef apartment(UUID aptId, UUID userId, String email) {
-        ScaraRef scara = new ScaraRef(UUID.randomUUID(), "Scara A");
+        EntranceRef entrance = new EntranceRef(UUID.randomUUID(), "Entrance A");
         UserRef user = userId != null ? new UserRef(userId, email, Role.TENANT) : null;
-        return new ApartmentRef(aptId, scara, "1", 52.5, 2, user);
+        return new ApartmentRef(aptId, entrance, "1", 52.5, 2, user);
     }
 }

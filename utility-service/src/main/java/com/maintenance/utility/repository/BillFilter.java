@@ -26,10 +26,10 @@ public record BillFilter(UUID apartmentId, UUID ownerId, YearMonth month, Boolea
                 conditions.add(cb.equal(apartment.get("user").get("id"), ownerId));
             }
             if (month != null) {
-                conditions.add(cb.equal(root.get("lunaFacturare"), month.atDay(1)));
+                conditions.add(cb.equal(root.get("billingMonth"), month.atDay(1)));
             }
             if (published != null) {
-                conditions.add(cb.equal(root.get("statusTrimisa"), published));
+                conditions.add(cb.equal(root.get("published"), published));
             }
             return cb.and(conditions.toArray(Predicate[]::new));
         };

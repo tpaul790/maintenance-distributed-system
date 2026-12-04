@@ -26,7 +26,7 @@ public record IndexLogFilter(UUID apartmentId, UUID ownerId, YearMonth month) {
                 conditions.add(cb.equal(apartment.get("user").get("id"), ownerId));
             }
             if (month != null) {
-                conditions.add(cb.between(root.get("dataTransmisiei"), month.atDay(1), month.atEndOfMonth()));
+                conditions.add(cb.between(root.get("submittedOn"), month.atDay(1), month.atEndOfMonth()));
             }
             return cb.and(conditions.toArray(Predicate[]::new));
         };

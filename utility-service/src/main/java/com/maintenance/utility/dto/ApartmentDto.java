@@ -7,11 +7,11 @@ import java.util.UUID;
 
 public record ApartmentDto(
         UUID id,
-        UUID scaraId,
-        String scaraDenumire,
-        String numarApartament,
-        Double suprafataUtila,
-        Integer numarPersoane,
+        UUID entranceId,
+        String entranceName,
+        String apartmentNumber,
+        Double usableArea,
+        Integer personsCount,
         UUID userId,
         String tenantEmail
 ) {
@@ -19,11 +19,11 @@ public record ApartmentDto(
         UserRef tenant = apt.getUser();
         return new ApartmentDto(
                 apt.getId(),
-                apt.getScara().getId(),
-                apt.getScara().getDenumire(),
-                apt.getNumarApartament(),
-                apt.getSuprafataUtila(),
-                apt.getNumarPersoane(),
+                apt.getEntrance().getId(),
+                apt.getEntrance().getName(),
+                apt.getApartmentNumber(),
+                apt.getUsableArea(),
+                apt.getPersonsCount(),
                 tenant != null ? tenant.getId() : null,
                 tenant != null ? tenant.getEmail() : null
         );

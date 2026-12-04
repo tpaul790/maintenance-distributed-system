@@ -8,13 +8,13 @@ import jakarta.persistence.Table;
 import java.util.UUID;
 
 @Entity
-@Table(name = "scari")
+@Table(name = "entrances")
 public class Entrance {
 
     @Id
     private UUID id;
 
-    @Column(name = "denumire",nullable = false, length = 100)
+    @Column(name = "name", nullable = false, length = 100)
     private String name;
 
     @Column(name = "building_id", nullable = false)

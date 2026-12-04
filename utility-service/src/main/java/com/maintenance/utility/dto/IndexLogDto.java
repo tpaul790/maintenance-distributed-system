@@ -10,14 +10,14 @@ import java.util.UUID;
 public record IndexLogDto(
         UUID id,
         UUID apartmentId,
-        UUID scaraId,
-        String scaraDenumire,
-        String numarApartament,
+        UUID entranceId,
+        String entranceName,
+        String apartmentNumber,
         UUID userId,
         String tenantEmail,
-        Double indexApaRece,
-        Double indexApaCalda,
-        LocalDate dataTransmisiei
+        Double coldWaterIndex,
+        Double hotWaterIndex,
+        LocalDate submittedOn
 ) {
     public static IndexLogDto from(IndexLog log) {
         ApartmentRef apt = log.getApartment();
@@ -25,14 +25,14 @@ public record IndexLogDto(
         return new IndexLogDto(
                 log.getId(),
                 apt.getId(),
-                apt.getScara().getId(),
-                apt.getScara().getDenumire(),
-                apt.getNumarApartament(),
+                apt.getEntrance().getId(),
+                apt.getEntrance().getName(),
+                apt.getApartmentNumber(),
                 tenant != null ? tenant.getId() : null,
                 tenant != null ? tenant.getEmail() : null,
-                log.getIndexApaRece(),
-                log.getIndexApaCalda(),
-                log.getDataTransmisiei()
+                log.getColdWaterIndex(),
+                log.getHotWaterIndex(),
+                log.getSubmittedOn()
         );
     }
 }

@@ -11,7 +11,7 @@ import com.maintenance.utility.entity.ApartmentRef;
 import com.maintenance.utility.entity.Bill;
 import com.maintenance.utility.entity.IndexLog;
 import com.maintenance.utility.entity.Role;
-import com.maintenance.utility.entity.ScaraRef;
+import com.maintenance.utility.entity.EntranceRef;
 import com.maintenance.utility.entity.UserRef;
 import com.maintenance.utility.exception.ConflictException;
 import com.maintenance.utility.exception.ForbiddenException;
@@ -66,11 +66,11 @@ class BillServiceTest {
     @Test
     void calculateCreatesUpdatesAndSkipsPublishedBills() {
         AuthenticatedUser admin = new AuthenticatedUser(UUID.randomUUID(), "admin@asociatie.ro", Role.ADMIN);
-        ScaraRef scara = new ScaraRef(UUID.randomUUID(), "Scara A");
-        ApartmentRef apt1 = new ApartmentRef(UUID.randomUUID(), scara, "1", 52.5, 2,
+        EntranceRef entrance = new EntranceRef(UUID.randomUUID(), "Entrance A");
+        ApartmentRef apt1 = new ApartmentRef(UUID.randomUUID(), entrance, "1", 52.5, 2,
                 new UserRef(UUID.randomUUID(), "locatar@asociatie.ro", Role.TENANT));
-        ApartmentRef apt2 = new ApartmentRef(UUID.randomUUID(), scara, "2", 65.0, 3, null);
-        ApartmentRef apt3 = new ApartmentRef(UUID.randomUUID(), scara, "3", 40.0, 1, null);
+        ApartmentRef apt2 = new ApartmentRef(UUID.randomUUID(), entrance, "2", 65.0, 3, null);
+        ApartmentRef apt3 = new ApartmentRef(UUID.randomUUID(), entrance, "3", 40.0, 1, null);
         LocalDate monthStart = LocalDate.of(2026, 11, 1);
 
         when(apartments.findAll(AccessGuard.APT_SORT)).thenReturn(List.of(apt1, apt2, apt3));
@@ -107,7 +107,7 @@ class BillServiceTest {
         assertThat(result.updated()).isEqualTo(1);
         assertThat(result.skipped()).isEqualTo(1);
         assertThat(result.missingReadings()).isEqualTo(1);
-        assertThat(result.bills()).extracting(BillDto::valoareTotala).containsExactly(307.25, 320.50, 135.0);
+        assertThat(result.bills()).extracting(BillDto::totalAmount).containsExactly(307.25, 320.50, 135.0);
     }
 
     @Test
@@ -137,7 +137,7 @@ class BillServiceTest {
     void deleteRejectsPublishedBill() {
         AuthenticatedUser admin = new AuthenticatedUser(UUID.randomUUID(), "admin@asociatie.ro", Role.ADMIN);
         UUID billId = UUID.randomUUID();
-        ApartmentRef apt = new ApartmentRef(UUID.randomUUID(), new ScaraRef(UUID.randomUUID(), "Scara A"), "1", 50.0, 2, null);
+        ApartmentRef apt = new ApartmentRef(UUID.randomUUID(), new EntranceRef(UUID.randomUUID(), "Entrance A"), "1", 50.0, 2, null);
         Bill published = new Bill(apt, 200.0, LocalDate.of(2026, 11, 1), true);
         ReflectionTestUtils.setField(published, "id", billId);
 
@@ -151,7 +151,7 @@ class BillServiceTest {
     void downloadHidesDraftFromTenantAndFormatsPublishedReceipt() {
         UUID userId = UUID.randomUUID();
         AuthenticatedUser tenant = new AuthenticatedUser(userId, "locatar@asociatie.ro", Role.TENANT);
-        ApartmentRef apt = new ApartmentRef(UUID.randomUUID(), new ScaraRef(UUID.randomUUID(), "Scara A"), "1", 52.5, 2,
+        ApartmentRef apt = new ApartmentRef(UUID.randomUUID(), new EntranceRef(UUID.randomUUID(), "Entrance A"), "1", 52.5, 2,
                 new UserRef(userId, "locatar@asociatie.ro", Role.TENANT));
 
         UUID draftId = UUID.randomUUID();
@@ -168,7 +168,7 @@ class BillServiceTest {
         when(logs.findByApartmentId(apt.getId())).thenReturn(List.of());
 
         DownloadableBill doc = service().download(tenant, pubId);
-        assertThat(doc.filename()).isEqualTo("factura-Scara-A-Ap1-2026-11.txt");
+        assertThat(doc.filename()).isEqualTo("bill-Entrance-A-Apt1-2026-11.txt");
         assertThat(doc.content()).contains("307.25 RON").contains("locatar@asociatie.ro");
     }
 }

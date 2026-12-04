@@ -19,7 +19,7 @@ import java.util.UUID;
 @Service
 public class AccessGuard {
 
-    public static final Sort APT_SORT = Sort.by("scara.denumire", "numarApartament");
+    public static final Sort APT_SORT = Sort.by("entrance.name", "apartmentNumber");
 
     private final ApartmentRepository apartments;
 

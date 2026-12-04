@@ -18,17 +18,17 @@ public class ApartmentRef {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "scara_id", nullable = false)
-    private ScaraRef scara;
+    @JoinColumn(name = "entrance_id", nullable = false)
+    private EntranceRef entrance;
 
-    @Column(name = "numar_apartament", nullable = false, length = 20)
-    private String numarApartament;
+    @Column(name = "apartment_number", nullable = false, length = 20)
+    private String apartmentNumber;
 
-    @Column(name = "suprafata_utila", nullable = false)
-    private Double suprafataUtila;
+    @Column(name = "usable_area", nullable = false)
+    private Double usableArea;
 
-    @Column(name = "numar_persoane", nullable = false)
-    private Integer numarPersoane;
+    @Column(name = "persons_count", nullable = false)
+    private Integer personsCount;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id")
@@ -37,12 +37,12 @@ public class ApartmentRef {
     protected ApartmentRef() {
     }
 
-    public ApartmentRef(UUID id, ScaraRef scara, String numarApartament, Double suprafataUtila, Integer numarPersoane, UserRef user) {
+    public ApartmentRef(UUID id, EntranceRef entrance, String apartmentNumber, Double usableArea, Integer personsCount, UserRef user) {
         this.id = id;
-        this.scara = scara;
-        this.numarApartament = numarApartament;
-        this.suprafataUtila = suprafataUtila;
-        this.numarPersoane = numarPersoane;
+        this.entrance = entrance;
+        this.apartmentNumber = apartmentNumber;
+        this.usableArea = usableArea;
+        this.personsCount = personsCount;
         this.user = user;
     }
 
@@ -50,20 +50,20 @@ public class ApartmentRef {
         return id;
     }
 
-    public ScaraRef getScara() {
-        return scara;
+    public EntranceRef getEntrance() {
+        return entrance;
     }
 
-    public String getNumarApartament() {
-        return numarApartament;
+    public String getApartmentNumber() {
+        return apartmentNumber;
     }
 
-    public Double getSuprafataUtila() {
-        return suprafataUtila;
+    public Double getUsableArea() {
+        return usableArea;
     }
 
-    public Integer getNumarPersoane() {
-        return numarPersoane;
+    public Integer getPersonsCount() {
+        return personsCount;
     }
 
     public UserRef getUser() {

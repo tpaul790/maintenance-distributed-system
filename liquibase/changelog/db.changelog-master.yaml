@@ -5,3 +5,5 @@ databaseChangeLog:
       file: changelog/002-seed-initial-data.yaml
   - include:
       file: changelog/003-create-buildings.yaml
+  - include:
+      file: changelog/004-rename-to-english.yaml

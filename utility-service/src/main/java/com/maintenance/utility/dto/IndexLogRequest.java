@@ -8,8 +8,8 @@ import java.util.UUID;
 
 public record IndexLogRequest(
         @NotNull UUID apartmentId,
-        @NotNull @DecimalMin("0.0") Double indexApaRece,
-        @NotNull @DecimalMin("0.0") Double indexApaCalda,
-        LocalDate dataTransmisiei
+        @NotNull @DecimalMin("0.0") Double coldWaterIndex,
+        @NotNull @DecimalMin("0.0") Double hotWaterIndex,
+        LocalDate submittedOn
 ) {
 }

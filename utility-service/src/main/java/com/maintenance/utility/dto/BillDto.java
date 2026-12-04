@@ -11,15 +11,15 @@ import java.util.UUID;
 public record BillDto(
         UUID id,
         UUID apartmentId,
-        UUID scaraId,
-        String scaraDenumire,
-        String numarApartament,
+        UUID entranceId,
+        String entranceName,
+        String apartmentNumber,
         UUID userId,
         String tenantEmail,
-        Double valoareTotala,
-        LocalDate lunaFacturare,
+        Double totalAmount,
+        LocalDate billingMonth,
         String month,
-        boolean statusTrimisa
+        boolean published
 ) {
     public static BillDto from(Bill bill) {
         ApartmentRef apt = bill.getApartment();
@@ -27,14 +27,14 @@ public record BillDto(
         return new BillDto(
                 bill.getId(),
                 apt.getId(),
-                apt.getScara().getId(),
-                apt.getScara().getDenumire(),
-                apt.getNumarApartament(),
+                apt.getEntrance().getId(),
+                apt.getEntrance().getName(),
+                apt.getApartmentNumber(),
                 tenant != null ? tenant.getId() : null,
                 tenant != null ? tenant.getEmail() : null,
-                bill.getValoareTotala(),
-                bill.getLunaFacturare(),
-                YearMonth.from(bill.getLunaFacturare()).toString(),
+                bill.getTotalAmount(),
+                bill.getBillingMonth(),
+                YearMonth.from(bill.getBillingMonth()).toString(),
                 bill.isPublished()
         );
     }

@@ -1,0 +1,91 @@
+databaseChangeLog:
+  # Renames Romanian table/column names to English. Existing data is preserved.
+  - changeSet:
+      id: 004-rename-scari-to-entrances
+      author: maintenance-team
+      changes:
+        - renameTable:
+            oldTableName: scari
+            newTableName: entrances
+        - renameColumn:
+            tableName: entrances
+            oldColumnName: denumire
+            newColumnName: name
+            columnDataType: VARCHAR(100)
+        - sql:
+            sql: |
+              ALTER TABLE entrances RENAME CONSTRAINT pk_scari TO pk_entrances;
+              ALTER TABLE entrances RENAME CONSTRAINT fk_scari_building TO fk_entrances_building;
+              ALTER INDEX idx_scari_building_id RENAME TO idx_entrances_building_id;
+        - sql:
+            sql: |
+              UPDATE entrances SET name = REPLACE(name, 'Scara ', 'Entrance ') WHERE name LIKE 'Scara %'
+
+  - changeSet:
+      id: 004-rename-apartments-columns
+      author: maintenance-team
+      changes:
+        - renameColumn:
+            tableName: apartments
+            oldColumnName: scara_id
+            newColumnName: entrance_id
+            columnDataType: UUID
+        - renameColumn:
+            tableName: apartments
+            oldColumnName: numar_apartament
+            newColumnName: apartment_number
+            columnDataType: VARCHAR(20)
+        - renameColumn:
+            tableName: apartments
+            oldColumnName: suprafata_utila
+            newColumnName: usable_area
+            columnDataType: DOUBLE PRECISION
+        - renameColumn:
+            tableName: apartments
+            oldColumnName: numar_persoane
+            newColumnName: persons_count
+            columnDataType: INTEGER
+        - sql:
+            sql: |
+              ALTER TABLE apartments RENAME CONSTRAINT fk_apartments_scara TO fk_apartments_entrance;
+              ALTER INDEX idx_apartments_scara_id RENAME TO idx_apartments_entrance_id;
+
+  - changeSet:
+      id: 004-rename-index-logs-columns
+      author: maintenance-team
+      changes:
+        - renameColumn:
+            tableName: index_logs
+            oldColumnName: index_apa_rece
+            newColumnName: cold_water_index
+            columnDataType: DOUBLE PRECISION
+        - renameColumn:
+            tableName: index_logs
+            oldColumnName: index_apa_calda
+            newColumnName: hot_water_index
+            columnDataType: DOUBLE PRECISION
+        - renameColumn:
+            tableName: index_logs
+            oldColumnName: data_transmisiei
+            newColumnName: submitted_on
+            columnDataType: DATE
+
+  - changeSet:
+      id: 004-rename-bills-columns
+      author: maintenance-team
+      changes:
+        - renameColumn:
+            tableName: bills
+            oldColumnName: valoare_totala
+            newColumnName: total_amount
+            columnDataType: DOUBLE PRECISION
+        - renameColumn:
+            tableName: bills
+            oldColumnName: luna_facturare
+            newColumnName: billing_month
+            columnDataType: DATE
+        - renameColumn:
+            tableName: bills
+            oldColumnName: status_trimisa
+            newColumnName: published
+            columnDataType: BOOLEAN

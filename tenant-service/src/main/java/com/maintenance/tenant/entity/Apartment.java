@@ -14,16 +14,16 @@ public class Apartment {
     @Id
     private UUID id;
 
-    @Column(name = "scara_id", nullable = false)
+    @Column(name = "entrance_id", nullable = false)
     private UUID entranceId;
 
-    @Column(name = "numar_apartament", nullable = false, length = 20)
+    @Column(name = "apartment_number", nullable = false, length = 20)
     private String number;
 
-    @Column(name = "suprafata_utila", nullable = false)
+    @Column(name = "usable_area", nullable = false)
     private Double usableArea;
 
-    @Column(name = "numar_persoane", nullable = false)
+    @Column(name = "persons_count", nullable = false)
     private Integer occupants;
 
     @Column(name = "user_id")

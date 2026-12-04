@@ -12,13 +12,13 @@ import java.util.UUID;
 public interface ApartmentRepository extends JpaRepository<ApartmentRef, UUID> {
 
     @Override
-    @EntityGraph(attributePaths = {"scara", "user"})
+    @EntityGraph(attributePaths = {"entrance", "user"})
     List<ApartmentRef> findAll(Sort sort);
 
     @Override
-    @EntityGraph(attributePaths = {"scara", "user"})
+    @EntityGraph(attributePaths = {"entrance", "user"})
     Optional<ApartmentRef> findById(UUID id);
 
-    @EntityGraph(attributePaths = {"scara", "user"})
+    @EntityGraph(attributePaths = {"entrance", "user"})
     List<ApartmentRef> findByUserId(UUID userId, Sort sort);
 }

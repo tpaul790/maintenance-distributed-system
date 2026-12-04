@@ -43,9 +43,9 @@ public class BillController {
             @AuthenticationPrincipal AuthenticatedUser user,
             @RequestParam(required = false) UUID apartmentId,
             @RequestParam(required = false) String month,
-            @RequestParam(required = false) Boolean statusTrimisa
+            @RequestParam(required = false) Boolean published
     ) {
-        return service.list(user, apartmentId, month, statusTrimisa);
+        return service.list(user, apartmentId, month, published);
     }
 
     @GetMapping("/{id}")

@@ -76,7 +76,7 @@ export default function UtilityBillingPage() {
           listBills({
             apartmentId: filters.billApt,
             month: filters.billMonth,
-            statusTrimisa: filters.billStatus,
+            published: filters.billStatus,
           }),
         ]);
         setHealth(healthData);
@@ -117,11 +117,11 @@ export default function UtilityBillingPage() {
   const handleBillFilterChange = async (next: {
     apartmentId: string;
     month: string;
-    statusTrimisa: string;
+    published: string;
   }) => {
     setBillAptFilter(next.apartmentId);
     setBillMonthFilter(next.month);
-    setBillStatusFilter(next.statusTrimisa);
+    setBillStatusFilter(next.published);
     setErrorMsg(null);
     setRefreshing(true);
     try {
