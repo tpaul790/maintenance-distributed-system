@@ -202,10 +202,10 @@ export default function Apartments() {
                 </h3>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                   <div>
-                    <label className="block text-xs font-medium text-slate-700">Number (3 characters)</label>
+                    <label className="block text-xs font-medium text-slate-700">Number (1-3 characters)</label>
                     <input
                       required
-                      minLength={3}
+                      minLength={1}
                       maxLength={3}
                       value={number}
                       onChange={(e) => setNumber(e.target.value)}
