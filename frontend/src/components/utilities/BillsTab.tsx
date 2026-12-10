@@ -8,6 +8,7 @@ import {
   publishBill,
   publishMonthBills,
 } from '../../api/utilities';
+import MonthPicker from '../MonthPicker';
 
 interface BillsTabProps {
   isAdmin: boolean;
@@ -140,12 +141,14 @@ export default function BillsTab({
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div>
               <label className="block text-xs font-medium text-slate-700">Billing Month</label>
-              <input
-                type="month"
-                required
+              <MonthPicker
                 value={targetMonth}
-                onChange={(e) => setTargetMonth(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+                onChange={setTargetMonth}
+                placeholder="Select month"
+                ariaLabel="Billing Month"
+                clearable={false}
+                accent="indigo"
+                className="mt-1 w-full"
               />
             </div>
             <div>
@@ -219,30 +222,32 @@ export default function BillsTab({
       )}
 
       <div className="flex flex-wrap items-center gap-2">
-        <select
-          aria-label="Filter bills by apartment"
-          value={apartmentFilter}
-          onChange={(e) =>
-            onFilterChange({ apartmentId: e.target.value, month: monthFilter, published: statusFilter })
-          }
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-        >
-          <option value="">All accessible apartments</option>
-          {apartments.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.entranceName} · Ap. {a.apartmentNumber}
-            </option>
-          ))}
-        </select>
+        {(isAdmin || apartments.length > 1) && (
+          <select
+            aria-label="Filter bills by apartment"
+            value={apartmentFilter}
+            onChange={(e) =>
+              onFilterChange({ apartmentId: e.target.value, month: monthFilter, published: statusFilter })
+            }
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          >
+            <option value="">All accessible apartments</option>
+            {apartments.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.entranceName} · Ap. {a.apartmentNumber}
+              </option>
+            ))}
+          </select>
+        )}
 
-        <input
-          aria-label="Filter bills by month"
-          type="month"
+        <MonthPicker
           value={monthFilter}
-          onChange={(e) =>
-            onFilterChange({ apartmentId: apartmentFilter, month: e.target.value, published: statusFilter })
+          onChange={(month) =>
+            onFilterChange({ apartmentId: apartmentFilter, month, published: statusFilter })
           }
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          placeholder="Filter by month"
+          ariaLabel="Filter bills by month"
+          clearable
         />
 
         {isAdmin && (
@@ -277,7 +282,7 @@ export default function BillsTab({
             <tr>
               <th className="px-4 py-3">Month</th>
               <th className="px-4 py-3">Apartment</th>
-              <th className="px-4 py-3">Tenant</th>
+              {isAdmin && <th className="px-4 py-3">Tenant</th>}
               <th className="px-4 py-3">Total (RON)</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Actions</th>
@@ -286,7 +291,7 @@ export default function BillsTab({
           <tbody className="divide-y divide-slate-100 bg-white">
             {bills.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={isAdmin ? 6 : 5} className="px-4 py-8 text-center text-slate-500">
                   {hasFilters
                     ? 'No bills match the selected filters.'
                     : isAdmin
@@ -301,9 +306,11 @@ export default function BillsTab({
                   <td className="px-4 py-3 text-slate-700">
                     {bill.entranceName} · Ap. {bill.apartmentNumber}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {bill.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
-                  </td>
+                  {isAdmin && (
+                    <td className="px-4 py-3 text-slate-600">
+                      {bill.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
+                    </td>
+                  )}
                   <td className="px-4 py-3 font-mono font-semibold text-slate-900">
                     {bill.totalAmount.toFixed(2)} RON
                   </td>

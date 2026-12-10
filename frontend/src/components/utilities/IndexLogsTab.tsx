@@ -6,8 +6,10 @@ import {
   deleteIndexLog,
   updateIndexLog,
 } from '../../api/utilities';
+import MonthPicker from '../MonthPicker';
 
 interface IndexLogsTabProps {
+  isAdmin: boolean;
   logs: IndexLogDto[];
   apartments: UtilityApartmentDto[];
   apartmentFilter: string;
@@ -22,6 +24,7 @@ function todayIso(): string {
 }
 
 export default function IndexLogsTab({
+  isAdmin,
   logs,
   apartments,
   apartmentFilter,
@@ -112,26 +115,28 @@ export default function IndexLogsTab({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            aria-label="Filter readings by apartment"
-            value={apartmentFilter}
-            onChange={(e) => onFilterChange({ apartmentId: e.target.value, month: monthFilter })}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-          >
-            <option value="">All accessible apartments</option>
-            {apartments.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.entranceName} · Ap. {a.apartmentNumber}
-              </option>
-            ))}
-          </select>
+          {(isAdmin || apartments.length > 1) && (
+            <select
+              aria-label="Filter readings by apartment"
+              value={apartmentFilter}
+              onChange={(e) => onFilterChange({ apartmentId: e.target.value, month: monthFilter })}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            >
+              <option value="">All accessible apartments</option>
+              {apartments.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.entranceName} · Ap. {a.apartmentNumber}
+                </option>
+              ))}
+            </select>
+          )}
 
-          <input
-            aria-label="Filter readings by month"
-            type="month"
+          <MonthPicker
             value={monthFilter}
-            onChange={(e) => onFilterChange({ apartmentId: apartmentFilter, month: e.target.value })}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+            onChange={(month) => onFilterChange({ apartmentId: apartmentFilter, month })}
+            placeholder="Filter by month"
+            ariaLabel="Filter readings by month"
+            clearable
           />
 
           {hasFilters && (
@@ -255,7 +260,7 @@ export default function IndexLogsTab({
             <tr>
               <th className="px-4 py-3">Date</th>
               <th className="px-4 py-3">Apartment</th>
-              <th className="px-4 py-3">Tenant</th>
+              {isAdmin && <th className="px-4 py-3">Tenant</th>}
               <th className="px-4 py-3">Cold Water</th>
               <th className="px-4 py-3">Hot Water</th>
               <th className="px-4 py-3 text-right">Actions</th>
@@ -264,7 +269,7 @@ export default function IndexLogsTab({
           <tbody className="divide-y divide-slate-100 bg-white">
             {logs.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-slate-500">
+                <td colSpan={isAdmin ? 6 : 5} className="px-4 py-8 text-center text-slate-500">
                   {hasFilters
                     ? 'No meter readings match the selected filters.'
                     : 'No meter readings submitted yet.'}
@@ -277,9 +282,11 @@ export default function IndexLogsTab({
                   <td className="px-4 py-3 text-slate-700">
                     {log.entranceName} · Ap. {log.apartmentNumber}
                   </td>
-                  <td className="px-4 py-3 text-slate-600">
-                    {log.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
-                  </td>
+                  {isAdmin && (
+                    <td className="px-4 py-3 text-slate-600">
+                      {log.tenantEmail ?? <span className="text-slate-400">Unassigned</span>}
+                    </td>
+                  )}
                   <td className="px-4 py-3 font-mono text-slate-700">{log.coldWaterIndex.toFixed(2)} m³</td>
                   <td className="px-4 py-3 font-mono text-slate-700">{log.hotWaterIndex.toFixed(2)} m³</td>
                   <td className="px-4 py-3 text-right">
