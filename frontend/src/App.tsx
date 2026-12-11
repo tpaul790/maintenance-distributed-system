@@ -10,6 +10,7 @@ import Entrances from './pages/admin/Entrances';
 import Apartments from './pages/admin/Apartments';
 import ApartmentDetails from './pages/admin/ApartmentDetails';
 import Utilities from './pages/admin/Utilities';
+import Enrollment from './pages/admin/Enrollment';
 
 function Home() {
   return getSession()?.role === 'ADMIN' ? (
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="entrances" element={<Entrances />} />
         <Route path="apartments" element={<Apartments />} />
         <Route path="apartments/:id" element={<ApartmentDetails />} />
+        <Route path="enrollment" element={<Enrollment />} />
         <Route path="utilities" element={<Utilities />} />
         <Route path="session" element={<SessionStatus />} />
       </Route>

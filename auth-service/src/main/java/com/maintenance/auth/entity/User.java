@@ -29,6 +29,13 @@ public class User {
     protected User() {
     }
 
+    public User(String email, String passwordHash, Role role) {
+        this.id = UUID.randomUUID();
+        this.email = email;
+        this.passwordHash = passwordHash;
+        this.role = role;
+    }
+
     public UUID getId() { return id; }
     public String getEmail() { return email; }
     public String getPasswordHash() { return passwordHash; }

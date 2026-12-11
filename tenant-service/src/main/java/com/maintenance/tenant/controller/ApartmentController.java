@@ -2,6 +2,7 @@ package com.maintenance.tenant.controller;
 
 import com.maintenance.tenant.dto.ApartmentOverviewResponse;
 import com.maintenance.tenant.dto.ApartmentResponse;
+import com.maintenance.tenant.dto.AssignTenantRequest;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
 import com.maintenance.tenant.service.ApartmentService;
@@ -65,5 +66,17 @@ public class ApartmentController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@RequestHeader(USER_ID_HEADER) UUID adminId, @PathVariable UUID id) {
         apartmentService.delete(adminId, id);
+    }
+
+    @PutMapping("/{id}/tenant")
+    public ApartmentResponse assignTenant(@RequestHeader(USER_ID_HEADER) UUID adminId,
+                                          @PathVariable UUID id,
+                                          @Valid @RequestBody AssignTenantRequest request) {
+        return ApartmentResponse.from(apartmentService.assignTenant(adminId, id, request.email()));
+    }
+
+    @DeleteMapping("/{id}/tenant")
+    public ApartmentResponse evictTenant(@RequestHeader(USER_ID_HEADER) UUID adminId, @PathVariable UUID id) {
+        return ApartmentResponse.from(apartmentService.evictTenant(adminId, id));
     }
 }

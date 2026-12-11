@@ -1,5 +1,6 @@
 package com.maintenance.tenant.service;
 
+import com.maintenance.tenant.client.AuthClient;
 import com.maintenance.tenant.dto.ApartmentOverviewResponse;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
@@ -7,6 +8,7 @@ import com.maintenance.tenant.entity.Apartment;
 import com.maintenance.tenant.entity.Building;
 import com.maintenance.tenant.entity.Entrance;
 import com.maintenance.tenant.exception.ApartmentNotFoundException;
+import com.maintenance.tenant.exception.ApartmentOccupiedException;
 import com.maintenance.tenant.exception.DuplicateApartmentException;
 import com.maintenance.tenant.repository.ApartmentRepository;
 import org.springframework.stereotype.Service;
@@ -21,13 +23,16 @@ public class ApartmentService {
     private final ApartmentRepository apartmentRepository;
     private final BuildingService buildingService;
     private final EntranceService entranceService;
+    private final AuthClient authClient;
 
     public ApartmentService(ApartmentRepository apartmentRepository,
                             BuildingService buildingService,
-                            EntranceService entranceService) {
+                            EntranceService entranceService,
+                            AuthClient authClient) {
         this.apartmentRepository = apartmentRepository;
         this.buildingService = buildingService;
         this.entranceService = entranceService;
+        this.authClient = authClient;
     }
 
     @Transactional(readOnly = true)
@@ -79,6 +84,25 @@ public class ApartmentService {
         Apartment apartment = getBuildingApartment(apartmentId, building.getId());
         apartmentRepository.delete(apartment);
         apartmentRepository.flush();
+    }
+
+    @Transactional
+    public Apartment assignTenant(UUID adminId, UUID apartmentId, String email) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Apartment apartment = getBuildingApartment(apartmentId, building.getId());
+        if (apartment.getUserId() != null) {
+            throw new ApartmentOccupiedException();
+        }
+        apartment.setUserId(authClient.findOrCreateTenant(email.trim()));
+        return apartment;
+    }
+
+    @Transactional
+    public Apartment evictTenant(UUID adminId, UUID apartmentId) {
+        Building building = buildingService.getBuildingByAdminId(adminId);
+        Apartment apartment = getBuildingApartment(apartmentId, building.getId());
+        apartment.setUserId(null);
+        return apartment;
     }
 
     private Apartment getBuildingApartment(UUID apartmentId, UUID buildingId) {
