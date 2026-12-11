@@ -48,6 +48,7 @@ public class IndexLogService {
         var filter = new IndexLogFilter(
                 apartmentId,
                 user.isAdmin() ? null : user.id(),
+                user.isAdmin() ? user.id() : null,
                 guard.parseOptionalMonth(month)
         );
         return logs.findAll(filter.toSpecification(), SORT).stream().map(IndexLogDto::from).toList();

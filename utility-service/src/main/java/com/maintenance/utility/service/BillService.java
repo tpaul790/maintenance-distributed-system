@@ -15,7 +15,6 @@ import com.maintenance.utility.entity.ApartmentRef;
 import com.maintenance.utility.entity.Bill;
 import com.maintenance.utility.exception.ConflictException;
 import com.maintenance.utility.exception.ResourceNotFoundException;
-import com.maintenance.utility.repository.ApartmentRepository;
 import com.maintenance.utility.repository.BillFilter;
 import com.maintenance.utility.repository.BillRepository;
 import com.maintenance.utility.repository.IndexLogRepository;
@@ -41,7 +40,6 @@ public class BillService {
     );
 
     private final BillRepository bills;
-    private final ApartmentRepository apartments;
     private final IndexLogRepository logs;
     private final AccessGuard guard;
     private final BillCalculator calculator;
@@ -49,14 +47,12 @@ public class BillService {
 
     public BillService(
             BillRepository bills,
-            ApartmentRepository apartments,
             IndexLogRepository logs,
             AccessGuard guard,
             BillCalculator calculator,
             BillReceiptFormatter formatter
     ) {
         this.bills = bills;
-        this.apartments = apartments;
         this.logs = logs;
         this.guard = guard;
         this.calculator = calculator;
@@ -71,6 +67,7 @@ public class BillService {
         var filter = new BillFilter(
                 apartmentId,
                 user.isAdmin() ? null : user.id(),
+                user.isAdmin() ? user.id() : null,
                 guard.parseOptionalMonth(month),
                 user.isAdmin() ? published : Boolean.TRUE
         );
@@ -96,7 +93,7 @@ public class BillService {
         int missingReadings = 0;
         List<BillDto> results = new ArrayList<>();
 
-        for (ApartmentRef apt : apartments.findAll(AccessGuard.APT_SORT)) {
+        for (ApartmentRef apt : guard.visibleApartments(user)) {
             ReadingHistory history = new ReadingHistory(logs.findByApartmentId(apt.getId()));
             Optional<WaterUsage> usage = history.waterUsageIn(ym);
             if (usage.isEmpty()) {
@@ -130,7 +127,7 @@ public class BillService {
     public PublishBillsResponse publishMonth(AuthenticatedUser user, PublishBillsRequest req) {
         guard.requireAdmin(user);
         YearMonth ym = guard.parseMonth(req.month());
-        List<Bill> drafts = bills.findDrafts(ym.atDay(1));
+        List<Bill> drafts = bills.findDrafts(ym.atDay(1), user.id());
         drafts.forEach(Bill::publish);
         List<BillDto> published = bills.saveAll(drafts).stream().map(BillDto::from).toList();
         return new PublishBillsResponse(ym.toString(), published.size(), published);
@@ -139,7 +136,7 @@ public class BillService {
     @Transactional
     public BillDto publishOne(AuthenticatedUser user, UUID id) {
         guard.requireAdmin(user);
-        Bill bill = loadBill(id);
+        Bill bill = loadManagedBill(user, id);
         bill.publish();
         return BillDto.from(bills.save(bill));
     }
@@ -147,7 +144,7 @@ public class BillService {
     @Transactional
     public void delete(AuthenticatedUser user, UUID id) {
         guard.requireAdmin(user);
-        Bill bill = loadBill(id);
+        Bill bill = loadManagedBill(user, id);
         if (bill.isPublished()) {
             throw new ConflictException("Cannot delete a published bill");
         }
@@ -167,13 +164,18 @@ public class BillService {
                 .orElseThrow(() -> new ResourceNotFoundException("Bill not found: " + id));
     }
 
-    private Bill loadVisibleBill(AuthenticatedUser user, UUID id) {
+    private Bill loadManagedBill(AuthenticatedUser user, UUID id) {
         Bill bill = loadBill(id);
-        if (!user.isAdmin()) {
-            guard.assertOwns(user, bill.getApartment());
-            if (!bill.isPublished()) {
-                throw new ResourceNotFoundException("Bill not found: " + id);
-            }
+        if (!guard.canAccess(user, bill.getApartment())) {
+            throw new ResourceNotFoundException("Bill not found: " + id);
+        }
+        return bill;
+    }
+
+    private Bill loadVisibleBill(AuthenticatedUser user, UUID id) {
+        Bill bill = loadManagedBill(user, id);
+        if (!user.isAdmin() && !bill.isPublished()) {
+            throw new ResourceNotFoundException("Bill not found: " + id);
         }
         return bill;
     }
