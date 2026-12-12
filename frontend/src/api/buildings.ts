@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { api } from './client';
+import { Person } from './users';
 
 export interface BuildingOverview {
   id: string;
@@ -11,13 +12,17 @@ export interface Entrance {
   name: string;
 }
 
+export interface Tenant extends Person {
+  id: string;
+}
+
 export interface Apartment {
   id: string;
   entranceId: string;
   number: string;
   usableArea: number;
   occupants: number;
-  userId: string | null;
+  tenant: Tenant | null;
 }
 
 export interface ApartmentOverview {
@@ -26,7 +31,7 @@ export interface ApartmentOverview {
   usableArea: number;
   occupants: number;
   entrance: Entrance;
-  userId: string | null;
+  tenant: Tenant | null;
 }
 
 export interface ApartmentInput {

@@ -10,7 +10,7 @@ public record ApartmentResponse(
         String number,
         Double usableArea,
         Integer occupants,
-        UUID userId
+        TenantResponse tenant
 ) {
 
     public static ApartmentResponse from(Apartment apartment) {
@@ -20,7 +20,7 @@ public record ApartmentResponse(
                 apartment.getNumber(),
                 apartment.getUsableArea(),
                 apartment.getOccupants(),
-                apartment.getUserId()
+                TenantResponse.from(apartment.getUser())
         );
     }
 }

@@ -22,7 +22,9 @@ There is no registration endpoint; users come from the Liquibase seed (`liquibas
 ## Behaviour
 
 - `POST /api/auth/login` returns `{token,email,role}` and sets the `jwt_token` cookie. `POST /api/auth/logout` clears it.
-- Gateway: `/api/auth/**` public; `/api/tenants/**` ADMIN only (403 for TENANT); `/api/utilities/**` ADMIN + TENANT.
+- `GET /api/auth/me` returns the signed-in user; `PUT /api/auth/me` updates `{firstName,lastName}`;
+  `PUT /api/auth/me/password` takes `{currentPassword,newPassword}`. The user always comes from the JWT, so only your own account can be changed.
+- Gateway: `/api/auth/**` public (auth-service itself checks the JWT on `/api/auth/me/**`); `/api/tenants/**` ADMIN only (403 for TENANT); `/api/utilities/**` ADMIN + TENANT.
   Missing/invalid JWT → 401 JSON for `/api/**`; browser HTML navigation to other protected paths → 302 to `FRONTEND_URL/login`.
 - Until tenant/utility containers exist, authorized calls return `503 {"message":"Downstream microservice is not yet deployed"}`.
 

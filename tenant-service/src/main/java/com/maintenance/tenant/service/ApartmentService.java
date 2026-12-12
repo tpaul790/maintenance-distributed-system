@@ -9,6 +9,7 @@ import com.maintenance.tenant.entity.Building;
 import com.maintenance.tenant.entity.Entrance;
 import com.maintenance.tenant.exception.ApartmentNotFoundException;
 import com.maintenance.tenant.exception.ApartmentOccupiedException;
+import com.maintenance.tenant.exception.AuthServiceUnavailableException;
 import com.maintenance.tenant.exception.DuplicateApartmentException;
 import com.maintenance.tenant.repository.ApartmentRepository;
 import org.springframework.stereotype.Service;
@@ -90,10 +91,12 @@ public class ApartmentService {
     public Apartment assignTenant(UUID adminId, UUID apartmentId, String email) {
         Building building = buildingService.getBuildingByAdminId(adminId);
         Apartment apartment = getBuildingApartment(apartmentId, building.getId());
-        if (apartment.getUserId() != null) {
+        if (apartment.getUser() != null) {
             throw new ApartmentOccupiedException();
         }
-        apartment.setUserId(authClient.findOrCreateTenant(email.trim()));
+        UUID tenantId = authClient.findOrCreateTenant(email.trim());
+        apartment.setUser(apartmentRepository.findUserById(tenantId)
+                .orElseThrow(AuthServiceUnavailableException::new));
         return apartment;
     }
 
@@ -101,7 +104,7 @@ public class ApartmentService {
     public Apartment evictTenant(UUID adminId, UUID apartmentId) {
         Building building = buildingService.getBuildingByAdminId(adminId);
         Apartment apartment = getBuildingApartment(apartmentId, building.getId());
-        apartment.setUserId(null);
+        apartment.setUser(null);
         return apartment;
     }
 

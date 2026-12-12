@@ -3,6 +3,7 @@ package com.maintenance.tenant.service;
 import com.maintenance.tenant.client.AuthClient;
 import com.maintenance.tenant.entity.Apartment;
 import com.maintenance.tenant.entity.Building;
+import com.maintenance.tenant.entity.UserRef;
 import com.maintenance.tenant.exception.ApartmentNotFoundException;
 import com.maintenance.tenant.exception.ApartmentOccupiedException;
 import com.maintenance.tenant.repository.ApartmentRepository;
@@ -55,18 +56,20 @@ class ApartmentServiceTest {
     void assignsTenantToVacantApartment() {
         Apartment apt = apartment();
         UUID tenantId = UUID.randomUUID();
+        UserRef tenant = mock(UserRef.class);
         when(apartments.findByIdAndBuildingId(apt.getId(), buildingId)).thenReturn(Optional.of(apt));
         when(authClient.findOrCreateTenant("john.doe@outlook.com")).thenReturn(tenantId);
+        when(apartments.findUserById(tenantId)).thenReturn(Optional.of(tenant));
 
         Apartment result = service().assignTenant(adminId, apt.getId(), " john.doe@outlook.com ");
 
-        assertThat(result.getUserId()).isEqualTo(tenantId);
+        assertThat(result.getUser()).isSameAs(tenant);
     }
 
     @Test
     void rejectsAssignWhenApartmentIsOccupied() {
         Apartment apt = apartment();
-        apt.setUserId(UUID.randomUUID());
+        apt.setUser(mock(UserRef.class));
         when(apartments.findByIdAndBuildingId(apt.getId(), buildingId)).thenReturn(Optional.of(apt));
 
         assertThatThrownBy(() -> service().assignTenant(adminId, apt.getId(), "x@y.ro"))
@@ -87,10 +90,10 @@ class ApartmentServiceTest {
     @Test
     void evictClearsTenant() {
         Apartment apt = apartment();
-        apt.setUserId(UUID.randomUUID());
+        apt.setUser(mock(UserRef.class));
         when(apartments.findByIdAndBuildingId(apt.getId(), buildingId)).thenReturn(Optional.of(apt));
 
-        assertThat(service().evictTenant(adminId, apt.getId()).getUserId()).isNull();
+        assertThat(service().evictTenant(adminId, apt.getId()).getUser()).isNull();
     }
 
     @Test

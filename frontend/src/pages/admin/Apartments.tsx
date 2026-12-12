@@ -12,6 +12,7 @@ import {
   updateApartment,
 } from '../../api/buildings';
 import Notice from '../../components/Notice';
+import PersonBadge from '../../components/PersonBadge';
 
 type State =
   | { kind: 'loading' }
@@ -285,10 +286,8 @@ export default function Apartments() {
                         <td className="px-4 py-3 font-mono text-slate-700">{apartment.usableArea.toFixed(2)} m²</td>
                         <td className="px-4 py-3 font-mono text-slate-700">{apartment.occupants}</td>
                         <td className="px-4 py-3">
-                          {apartment.userId ? (
-                            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                              Assigned
-                            </span>
+                          {apartment.tenant ? (
+                            <PersonBadge person={apartment.tenant} />
                           ) : (
                             <span className="text-slate-400">Unassigned</span>
                           )}

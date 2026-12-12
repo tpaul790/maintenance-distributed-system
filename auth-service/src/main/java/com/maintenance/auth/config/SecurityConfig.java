@@ -17,8 +17,7 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // This service is only reachable through the gateway; it authenticates nobody itself,
-    // it only issues tokens, so every endpoint is open and there is no session or CSRF state.
+    // Login and logout are open; UserController verifies the JWT cookie itself.
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.csrf(AbstractHttpConfigurer::disable)
