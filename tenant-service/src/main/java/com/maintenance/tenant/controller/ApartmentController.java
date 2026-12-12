@@ -3,6 +3,7 @@ package com.maintenance.tenant.controller;
 import com.maintenance.tenant.dto.ApartmentOverviewResponse;
 import com.maintenance.tenant.dto.ApartmentResponse;
 import com.maintenance.tenant.dto.AssignTenantRequest;
+import com.maintenance.tenant.dto.AssignmentStatus;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
 import com.maintenance.tenant.service.ApartmentService;
@@ -37,8 +38,9 @@ public class ApartmentController {
 
     @GetMapping
     public List<ApartmentResponse> listByEntrance(@RequestHeader(USER_ID_HEADER) UUID adminId,
-                                                  @RequestParam UUID entranceId) {
-        return apartmentService.listByEntrance(adminId, entranceId).stream()
+                                                  @RequestParam UUID entranceId,
+                                                  @RequestParam(defaultValue = "ANY") AssignmentStatus assignmentStatus) {
+        return apartmentService.listByEntrance(adminId, entranceId, assignmentStatus).stream()
                 .map(ApartmentResponse::from)
                 .toList();
     }

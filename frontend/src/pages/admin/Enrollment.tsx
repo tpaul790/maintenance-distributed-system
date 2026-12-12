@@ -54,7 +54,7 @@ export default function Enrollment() {
   const loadVacant = useCallback(async () => {
     if (!entranceId) return;
     try {
-      const free = (await listApartments(entranceId)).filter((a) => !a.userId);
+      const free = (await listApartments(entranceId)).filter((a) => !a.tenant);
       setVacant(free);
       setApartmentId((current) => (free.some((a) => a.id === current) ? current : free[0]?.id ?? ''));
     } catch (err) {

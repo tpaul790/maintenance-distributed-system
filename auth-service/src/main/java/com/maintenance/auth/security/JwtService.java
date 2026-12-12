@@ -2,6 +2,7 @@ package com.maintenance.auth.security;
 
 import com.maintenance.auth.config.AppProperties;
 import com.maintenance.auth.entity.User;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Component;
@@ -11,6 +12,8 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import java.util.Optional;
+import java.util.UUID;
 
 @Component
 public class JwtService {
@@ -34,6 +37,16 @@ public class JwtService {
                 .expiration(Date.from(now.plus(expiration)))
                 .signWith(key)
                 .compact();
+    }
+
+    public Optional<UUID> parseUserId(String token) {
+        try {
+            String userId = Jwts.parser().verifyWith(key).build()
+                    .parseSignedClaims(token).getPayload().get("userId", String.class);
+            return Optional.ofNullable(userId).map(UUID::fromString);
+        } catch (JwtException | IllegalArgumentException e) {
+            return Optional.empty();
+        }
     }
 
     public Duration getExpiration() {

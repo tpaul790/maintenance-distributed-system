@@ -11,7 +11,7 @@ public record ApartmentOverviewResponse(
         Double usableArea,
         Integer occupants,
         EntranceResponse entrance,
-        UUID userId
+        TenantResponse tenant
 ) {
 
     public static ApartmentOverviewResponse from(Apartment apartment, Entrance entrance) {
@@ -21,7 +21,7 @@ public record ApartmentOverviewResponse(
                 apartment.getUsableArea(),
                 apartment.getOccupants(),
                 EntranceResponse.from(entrance),
-                apartment.getUserId()
+                TenantResponse.from(apartment.getUser())
         );
     }
 }

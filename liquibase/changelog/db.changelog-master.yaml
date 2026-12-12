@@ -7,3 +7,5 @@ databaseChangeLog:
       file: changelog/003-create-buildings.yaml
   - include:
       file: changelog/004-rename-to-english.yaml
+  - include:
+      file: changelog/005-add-user-names.yaml

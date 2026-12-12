@@ -2,6 +2,7 @@ import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import {
   Apartment,
+  AssignmentStatus,
   Entrance,
   createApartment,
   deleteApartment,
@@ -12,6 +13,7 @@ import {
   updateApartment,
 } from '../../api/buildings';
 import Notice from '../../components/Notice';
+import PersonBadge from '../../components/PersonBadge';
 
 type State =
   | { kind: 'loading' }
@@ -26,6 +28,11 @@ const inputCls =
 export default function Apartments() {
   const [searchParams, setSearchParams] = useSearchParams();
   const entranceId = searchParams.get('entranceId');
+  const statusParam = searchParams.get('assignmentStatus');
+  const assignmentStatus: AssignmentStatus =
+    statusParam === 'ASSIGNED' || statusParam === 'UNASSIGNED' ? statusParam : 'ANY';
+  const showAssigned = assignmentStatus !== 'UNASSIGNED';
+  const showUnassigned = assignmentStatus !== 'ASSIGNED';
   const [state, setState] = useState<State>({ kind: 'loading' });
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -46,10 +53,10 @@ export default function Apartments() {
         return;
       }
       if (!entranceId || !entrances.some((e) => e.id === entranceId)) {
-        setSearchParams({ entranceId: entrances[0].id }, { replace: true });
+        setSearchParams({ entranceId: entrances[0].id, assignmentStatus }, { replace: true });
         return;
       }
-      setState({ kind: 'ok', entrances, apartments: await listApartments(entranceId) });
+      setState({ kind: 'ok', entrances, apartments: await listApartments(entranceId, assignmentStatus) });
     } catch (err) {
       if (errorStatus(err) === 404) {
         setState({ kind: 'no-building' });
@@ -58,7 +65,7 @@ export default function Apartments() {
         setErrorMsg(errorMessage(err, 'Could not load the apartments.'));
       }
     }
-  }, [entranceId, setSearchParams]);
+  }, [entranceId, assignmentStatus, setSearchParams]);
 
   useEffect(() => {
     setState({ kind: 'loading' });
@@ -67,6 +74,12 @@ export default function Apartments() {
     setConfirmDeleteId(null);
     void load();
   }, [load]);
+
+  const changeFilter = (assigned: boolean, unassigned: boolean) => {
+    if (!entranceId) return;
+    const status: AssignmentStatus = assigned && unassigned ? 'ANY' : assigned ? 'ASSIGNED' : 'UNASSIGNED';
+    setSearchParams({ entranceId, assignmentStatus: status });
+  };
 
   const fail = (err: unknown, fallback: string) => {
     setSuccessMsg(null);
@@ -157,7 +170,7 @@ export default function Apartments() {
               <select
                 aria-label="Select entrance"
                 value={entranceId ?? ''}
-                onChange={(e) => setSearchParams({ entranceId: e.target.value })}
+                onChange={(e) => setSearchParams({ entranceId: e.target.value, assignmentStatus })}
                 className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
               >
                 {state.entrances.map((entrance) => (
@@ -195,6 +208,29 @@ export default function Apartments() {
 
         {state.kind === 'ok' && (
           <div className="space-y-4">
+            <div className="flex flex-wrap gap-4 text-sm text-slate-700">
+              <label className="inline-flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={showAssigned}
+                  disabled={!showUnassigned}
+                  onChange={(e) => changeFilter(e.target.checked, showUnassigned)}
+                  className="h-4 w-4 accent-emerald-600"
+                />
+                Show assigned
+              </label>
+              <label className="inline-flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={showUnassigned}
+                  disabled={!showAssigned}
+                  onChange={(e) => changeFilter(showAssigned, e.target.checked)}
+                  className="h-4 w-4 accent-emerald-600"
+                />
+                Show unassigned
+              </label>
+            </div>
+
             {showForm && (
               <form onSubmit={handleSubmit} className="rounded-xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <h3 className="text-sm font-semibold text-slate-800">
@@ -275,7 +311,7 @@ export default function Apartments() {
                   {state.apartments.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                        This entrance has no apartments yet.
+                        No apartments matching these criteria were found.
                       </td>
                     </tr>
                   ) : (
@@ -285,10 +321,8 @@ export default function Apartments() {
                         <td className="px-4 py-3 font-mono text-slate-700">{apartment.usableArea.toFixed(2)} m²</td>
                         <td className="px-4 py-3 font-mono text-slate-700">{apartment.occupants}</td>
                         <td className="px-4 py-3">
-                          {apartment.userId ? (
-                            <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">
-                              Assigned
-                            </span>
+                          {apartment.tenant ? (
+                            <PersonBadge person={apartment.tenant} />
                           ) : (
                             <span className="text-slate-400">Unassigned</span>
                           )}

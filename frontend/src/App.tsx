@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import Required from './components/Required';
 import SessionStatus from './components/SessionStatus';
 import { getSession } from './lib/auth';
+import AccountPage from './pages/AccountPage';
 import LoginPage from './pages/LoginPage';
 import UtilityBillingPage from './pages/UtilityBillingPage';
 import AdminOverview from './pages/admin/AdminOverview';
@@ -33,6 +34,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Required auth={false}><LoginPage /></Required>} />
       <Route path="/" element={<Required auth><Home /></Required>} />
+      <Route path="/account" element={<Required auth><AccountPage /></Required>} />
       <Route path="/utilities" element={<Required auth><UtilitiesRoute /></Required>} />
       <Route path="/manage" element={<Required auth role="admin"><AdminOverview /></Required>}>
         <Route index element={<Overview />} />

@@ -9,6 +9,7 @@ import {
   removeTenant,
 } from '../../api/buildings';
 import Notice from '../../components/Notice';
+import PersonBadge from '../../components/PersonBadge';
 import ApartmentUtilities from '../../components/utilities/ApartmentUtilities';
 
 type State =
@@ -34,6 +35,7 @@ export default function ApartmentDetails() {
   const [email, setEmail] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmRemove, setConfirmRemove] = useState(false);
+  const [showAssign, setShowAssign] = useState(false);
 
   const load = useCallback(async () => {
     if (!id) return;
@@ -62,6 +64,7 @@ export default function ApartmentDetails() {
       setSuccessMsg(success);
       setEmail('');
       setConfirmRemove(false);
+      setShowAssign(false);
       await load();
     } catch (err) {
       setSuccessMsg(null);
@@ -128,9 +131,9 @@ export default function ApartmentDetails() {
 
             <div className="rounded-xl border border-slate-200 p-4">
               <h3 className="text-sm font-semibold text-slate-800">Tenant</h3>
-              {state.apartment.userId ? (
+              {state.apartment.tenant ? (
                 <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
-                  <p className="text-sm text-slate-600">A tenant is assigned to this apartment.</p>
+                  <PersonBadge person={state.apartment.tenant} />
                   {confirmRemove ? (
                     <div className="inline-flex items-center gap-1.5">
                       <button
@@ -159,13 +162,15 @@ export default function ApartmentDetails() {
                     </button>
                   )}
                 </div>
-              ) : (
+              ) : showAssign ? (
                 <form onSubmit={handleAssign} className="mt-2 flex flex-wrap items-end gap-2">
                   <div className="min-w-[16rem] flex-1">
                     <label className="block text-xs font-medium text-slate-700">Tenant email</label>
                     <input
                       type="email"
                       required
+                      autoFocus
+                      aria-label="Tenant email"
                       maxLength={255}
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
@@ -178,9 +183,31 @@ export default function ApartmentDetails() {
                     disabled={busy}
                     className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700 disabled:opacity-60"
                   >
-                    {busy ? 'Assigning…' : 'Assign Tenant'}
+                    {busy ? 'Assigning…' : 'Assign'}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => {
+                      setShowAssign(false);
+                      setEmail('');
+                    }}
+                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-60"
+                  >
+                    Cancel
                   </button>
                 </form>
+              ) : (
+                <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm text-slate-600">No tenant assigned.</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowAssign(true)}
+                    className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-emerald-700"
+                  >
+                    Assign tenant
+                  </button>
+                </div>
               )}
             </div>
           </div>

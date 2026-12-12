@@ -1,5 +1,6 @@
 import axios from 'axios';
 import { api } from './client';
+import { Person } from './users';
 
 export interface BuildingOverview {
   id: string;
@@ -11,14 +12,20 @@ export interface Entrance {
   name: string;
 }
 
+export interface Tenant extends Person {
+  id: string;
+}
+
 export interface Apartment {
   id: string;
   entranceId: string;
   number: string;
   usableArea: number;
   occupants: number;
-  userId: string | null;
+  tenant: Tenant | null;
 }
+
+export type AssignmentStatus = 'ASSIGNED' | 'UNASSIGNED' | 'ANY';
 
 export interface ApartmentOverview {
   id: string;
@@ -26,7 +33,7 @@ export interface ApartmentOverview {
   usableArea: number;
   occupants: number;
   entrance: Entrance;
-  userId: string | null;
+  tenant: Tenant | null;
 }
 
 export interface ApartmentInput {
@@ -59,8 +66,11 @@ export async function deleteEntrance(id: string): Promise<void> {
   await api.delete(`/api/tenants/buildings/entrances/${id}`);
 }
 
-export async function listApartments(entranceId: string): Promise<Apartment[]> {
-  return (await api.get<Apartment[]>('/api/tenants/apartments', { params: { entranceId } })).data;
+export async function listApartments(
+  entranceId: string,
+  assignmentStatus: AssignmentStatus = 'ANY',
+): Promise<Apartment[]> {
+  return (await api.get<Apartment[]>('/api/tenants/apartments', { params: { entranceId, assignmentStatus } })).data;
 }
 
 export async function createApartment(entranceId: string, input: ApartmentInput): Promise<Apartment> {

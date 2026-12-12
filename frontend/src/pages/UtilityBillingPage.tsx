@@ -11,6 +11,7 @@ import {
   listIndexLogs,
   listUtilityApartments,
 } from '../api/utilities';
+import AccountLink from '../components/AccountLink';
 import Notice from '../components/Notice';
 import BillsTab from '../components/utilities/BillsTab';
 import IndexLogsTab from '../components/utilities/IndexLogsTab';
@@ -303,12 +304,7 @@ export default function UtilityBillingPage({ embedded = false }: UtilityBillingP
               <h1 className="text-2xl font-bold text-slate-900">Utilities &amp; Billing</h1>
               {healthBadge}
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              Signed in as <span className="font-semibold">{session.email}</span>{' '}
-              <span className="ml-1 inline-block rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
-                {session.role}
-              </span>
-            </p>
+            <AccountLink session={session} />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
