@@ -17,8 +17,14 @@ public interface ApartmentRepository extends JpaRepository<Apartment, UUID> {
 
     boolean existsByEntranceId(UUID entranceId);
 
-    @Query("select a from Apartment a left join fetch a.user where a.entranceId = :entranceId order by length(a.number), a.number")
-    List<Apartment> findByEntranceId(UUID entranceId);
+    @Query("""
+            select a from Apartment a left join fetch a.user
+            where a.entranceId = :entranceId
+              and ((:includeAssigned = true and a.user is not null)
+                or (:includeUnassigned = true and a.user is null))
+            order by length(a.number), a.number
+            """)
+    List<Apartment> findByEntranceId(UUID entranceId, boolean includeAssigned, boolean includeUnassigned);
 
     @Query("""
             select a from Apartment a left join fetch a.user

@@ -2,6 +2,7 @@ package com.maintenance.tenant.service;
 
 import com.maintenance.tenant.client.AuthClient;
 import com.maintenance.tenant.dto.ApartmentOverviewResponse;
+import com.maintenance.tenant.dto.AssignmentStatus;
 import com.maintenance.tenant.dto.CreateApartmentRequest;
 import com.maintenance.tenant.dto.UpdateApartmentRequest;
 import com.maintenance.tenant.entity.Apartment;
@@ -43,10 +44,13 @@ public class ApartmentService {
     }
 
     @Transactional(readOnly = true)
-    public List<Apartment> listByEntrance(UUID adminId, UUID entranceId) {
+    public List<Apartment> listByEntrance(UUID adminId, UUID entranceId, AssignmentStatus assignmentStatus) {
         Building building = buildingService.getBuildingByAdminId(adminId);
         Entrance entrance = entranceService.getBuildingEntrance(entranceId, building.getId());
-        return apartmentRepository.findByEntranceId(entrance.getId());
+        return apartmentRepository.findByEntranceId(
+                entrance.getId(),
+                assignmentStatus != AssignmentStatus.UNASSIGNED,
+                assignmentStatus != AssignmentStatus.ASSIGNED);
     }
 
     @Transactional

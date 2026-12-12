@@ -25,6 +25,8 @@ export interface Apartment {
   tenant: Tenant | null;
 }
 
+export type AssignmentStatus = 'ASSIGNED' | 'UNASSIGNED' | 'ANY';
+
 export interface ApartmentOverview {
   id: string;
   number: string;
@@ -64,8 +66,11 @@ export async function deleteEntrance(id: string): Promise<void> {
   await api.delete(`/api/tenants/buildings/entrances/${id}`);
 }
 
-export async function listApartments(entranceId: string): Promise<Apartment[]> {
-  return (await api.get<Apartment[]>('/api/tenants/apartments', { params: { entranceId } })).data;
+export async function listApartments(
+  entranceId: string,
+  assignmentStatus: AssignmentStatus = 'ANY',
+): Promise<Apartment[]> {
+  return (await api.get<Apartment[]>('/api/tenants/apartments', { params: { entranceId, assignmentStatus } })).data;
 }
 
 export async function createApartment(entranceId: string, input: ApartmentInput): Promise<Apartment> {
