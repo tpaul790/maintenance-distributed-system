@@ -29,10 +29,14 @@ public class AccessGuard {
 
     @Transactional(readOnly = true)
     public List<ApartmentDto> listApartments(AuthenticatedUser user) {
-        List<ApartmentRef> visible = user.isAdmin()
-                ? apartments.findAll(APT_SORT)
+        return visibleApartments(user).stream().map(ApartmentDto::from).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<ApartmentRef> visibleApartments(AuthenticatedUser user) {
+        return user.isAdmin()
+                ? apartments.findByEntranceBuildingAdminId(user.id(), APT_SORT)
                 : apartments.findByUserId(user.id(), APT_SORT);
-        return visible.stream().map(ApartmentDto::from).toList();
     }
 
     @Transactional(readOnly = true)
@@ -44,12 +48,16 @@ public class AccessGuard {
     }
 
     public void assertOwns(AuthenticatedUser user, ApartmentRef apt) {
-        if (user.isAdmin()) {
-            return;
-        }
-        if (apt.getUser() == null || !user.id().equals(apt.getUser().getId())) {
+        if (!canAccess(user, apt)) {
             throw new ForbiddenException("You do not have access to this apartment");
         }
+    }
+
+    public boolean canAccess(AuthenticatedUser user, ApartmentRef apt) {
+        if (user.isAdmin()) {
+            return user.id().equals(apt.getEntrance().getBuilding().getAdminId());
+        }
+        return apt.getUser() != null && user.id().equals(apt.getUser().getId());
     }
 
     public void requireAdmin(AuthenticatedUser user) {

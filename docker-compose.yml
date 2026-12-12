@@ -53,8 +53,6 @@ services:
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       JWT_SECRET: ${JWT_SECRET:-change-me-please-use-a-long-random-secret-at-least-32-chars}
       JWT_EXPIRATION_MINUTES: ${JWT_EXPIRATION_MINUTES:-480}
-    ports:
-      - "8081:8081"
     networks:
       - maintenance-net
 
@@ -97,8 +95,11 @@ services:
         condition: service_healthy
       liquibase:
         condition: service_completed_successfully
+      auth-service:
+        condition: service_started
     environment:
       SERVER_PORT: 8082
+      AUTH_SERVICE_URL: ${AUTH_SERVICE_URL:-http://auth-service:8081}
       DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-maintenance_db}
       DB_USERNAME: ${POSTGRES_USER:-postgres}
       DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}

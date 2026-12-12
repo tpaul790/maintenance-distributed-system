@@ -6,6 +6,7 @@ const ITEMS: AdminTab[] = [
   { label: 'Overview', to: '/manage', end: true },
   { label: 'Entrances', to: '/manage/entrances' },
   { label: 'Apartments', to: '/manage/apartments' },
+  { label: 'Enrollment', to: '/manage/enrollment' },
   { label: 'Utilities & Billing', to: '/manage/utilities' },
 ];
 

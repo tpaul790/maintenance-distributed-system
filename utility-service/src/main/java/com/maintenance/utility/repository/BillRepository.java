@@ -16,19 +16,23 @@ import java.util.UUID;
 public interface BillRepository extends JpaRepository<Bill, UUID>, JpaSpecificationExecutor<Bill> {
 
     @Override
-    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.user"})
+    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.entrance.building", "apartment.user"})
     Optional<Bill> findById(UUID id);
 
     @Override
-    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.user"})
+    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.entrance.building", "apartment.user"})
     List<Bill> findAll(Specification<Bill> filter, Sort sort);
 
     /** The bill of one apartment for a month ({@code month} is the 1st day of that month). */
     @Query("select b from Bill b where b.apartment.id = :apartmentId and b.billingMonth = :month")
     Optional<Bill> findForMonth(UUID apartmentId, LocalDate month);
 
-    /** Unpublished bills of a month ({@code month} is the 1st day of that month). */
-    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.user"})
-    @Query("select b from Bill b where b.billingMonth = :month and b.published = false")
-    List<Bill> findDrafts(LocalDate month);
+    /** Unpublished bills of a month ({@code month} is the 1st day of that month) in the buildings of one admin. */
+    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.entrance.building", "apartment.user"})
+    @Query("""
+            select b from Bill b
+            where b.billingMonth = :month and b.published = false
+              and b.apartment.entrance.building.adminId = :adminId
+            """)
+    List<Bill> findDrafts(LocalDate month, UUID adminId);
 }

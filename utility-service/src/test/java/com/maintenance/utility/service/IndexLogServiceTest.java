@@ -6,6 +6,7 @@ import com.maintenance.utility.entity.ApartmentRef;
 import com.maintenance.utility.entity.Bill;
 import com.maintenance.utility.entity.IndexLog;
 import com.maintenance.utility.entity.Role;
+import com.maintenance.utility.entity.BuildingRef;
 import com.maintenance.utility.entity.EntranceRef;
 import com.maintenance.utility.entity.UserRef;
 import com.maintenance.utility.exception.BadRequestException;
@@ -151,8 +152,29 @@ class IndexLogServiceTest {
     }
 
     private static ApartmentRef apartment(UUID aptId, UUID userId, String email) {
-        EntranceRef entrance = new EntranceRef(UUID.randomUUID(), "Entrance A");
+        EntranceRef entrance = new EntranceRef(UUID.randomUUID(), "Entrance A", new BuildingRef(UUID.randomUUID(), UUID.randomUUID()));
         UserRef user = userId != null ? new UserRef(userId, email, Role.TENANT) : null;
         return new ApartmentRef(aptId, entrance, "1", 52.5, 2, user);
+    }
+
+    @Test
+    void adminCannotSubmitOrEditReadingsInAnotherBuilding() {
+        AuthenticatedUser adminA = new AuthenticatedUser(UUID.randomUUID(), "a@asociatie.ro", Role.ADMIN);
+        UUID aptId = UUID.randomUUID();
+        ApartmentRef aptB = apartment(aptId, null, null);
+        IndexLog logB = new IndexLog(aptB, 10.0, 5.0, LocalDate.of(2026, 11, 5));
+        UUID logId = UUID.randomUUID();
+        ReflectionTestUtils.setField(logB, "id", logId);
+
+        when(apartments.findById(aptId)).thenReturn(Optional.of(aptB));
+        when(logs.findById(logId)).thenReturn(Optional.of(logB));
+
+        assertThatThrownBy(() -> service().create(adminA, new IndexLogRequest(aptId, 12.0, 6.0, LocalDate.of(2026, 11, 15))))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> service().update(adminA, logId, new IndexLogRequest(aptId, 12.0, 6.0, LocalDate.of(2026, 11, 15))))
+                .isInstanceOf(ForbiddenException.class);
+        assertThatThrownBy(() -> service().delete(adminA, logId)).isInstanceOf(ForbiddenException.class);
+        verify(logs, never()).save(any());
+        verify(logs, never()).delete(any(IndexLog.class));
     }
 }

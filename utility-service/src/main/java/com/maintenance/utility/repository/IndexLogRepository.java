@@ -14,11 +14,11 @@ import java.util.UUID;
 public interface IndexLogRepository extends JpaRepository<IndexLog, UUID>, JpaSpecificationExecutor<IndexLog> {
 
     @Override
-    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.user"})
+    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.entrance.building", "apartment.user"})
     Optional<IndexLog> findById(UUID id);
 
     @Override
-    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.user"})
+    @EntityGraph(attributePaths = {"apartment", "apartment.entrance", "apartment.entrance.building", "apartment.user"})
     List<IndexLog> findAll(Specification<IndexLog> filter, Sort sort);
 
     /** Every reading of one apartment; wrap the result in a ReadingHistory to query it. */

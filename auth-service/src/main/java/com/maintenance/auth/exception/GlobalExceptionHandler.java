@@ -17,6 +17,12 @@ public class GlobalExceptionHandler {
                 .body(Map.of("status", 401, "error", "Unauthorized", "message", ex.getMessage()));
     }
 
+    @ExceptionHandler(NotATenantException.class)
+    ResponseEntity<Map<String, Object>> notATenant(NotATenantException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("status", 409, "error", "Conflict", "message", ex.getMessage()));
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     ResponseEntity<Map<String, Object>> invalidBody(MethodArgumentNotValidException ex) {
         return ResponseEntity.badRequest()

@@ -79,6 +79,14 @@ export async function getApartmentOverview(id: string): Promise<ApartmentOvervie
   return (await api.get<ApartmentOverview>(`/api/tenants/apartments/${id}`)).data;
 }
 
+export async function assignTenant(apartmentId: string, email: string): Promise<Apartment> {
+  return (await api.put<Apartment>(`/api/tenants/apartments/${apartmentId}/tenant`, { email })).data;
+}
+
+export async function removeTenant(apartmentId: string): Promise<Apartment> {
+  return (await api.delete<Apartment>(`/api/tenants/apartments/${apartmentId}/tenant`)).data;
+}
+
 export function errorStatus(err: unknown): number | undefined {
   return axios.isAxiosError(err) ? err.response?.status : undefined;
 }

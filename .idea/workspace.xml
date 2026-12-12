@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="7627712e-cd0a-43ff-85f4-cb280c1c1cb6" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/auth-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/auth-service/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth-service/src/main/java/com/maintenance/auth/entity/User.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth-service/src/main/java/com/maintenance/auth/entity/User.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/auth-service/src/main/java/com/maintenance/auth/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/auth-service/src/main/java/com/maintenance/auth/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/docker-compose.yml" beforeDir="false" afterPath="$PROJECT_DIR$/docker-compose.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tenant-service/pom.xml" beforeDir="false" afterPath="$PROJECT_DIR$/tenant-service/pom.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/controller/ApartmentController.java" beforeDir="false" afterPath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/controller/ApartmentController.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/exception/GlobalExceptionHandler.java" beforeDir="false" afterPath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/exception/GlobalExceptionHandler.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/service/ApartmentService.java" beforeDir="false" afterPath="$PROJECT_DIR$/tenant-service/src/main/java/com/maintenance/tenant/service/ApartmentService.java" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tenant-service/src/main/resources/application.yml" beforeDir="false" afterPath="$PROJECT_DIR$/tenant-service/src/main/resources/application.yml" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MavenImportPreferences">
+    <option name="generalSettings">
+      <MavenGeneralSettings>
+        <option name="mavenHomeTypeForPersistence" value="WRAPPER" />
+      </MavenGeneralSettings>
+    </option>
+  </component>
+  <component name="NextEditCompletionFeaturesState">
+    <decayedCancelled>
+      <entry key="MS100" value="1.0112705244714257" />
+      <entry key="MS500" value="2.1610140021990456" />
+      <entry key="S2" value="4.41698620843449" />
+      <entry key="S5" value="6.662402933157229" />
+      <entry key="S10" value="9.186948104326333" />
+      <entry key="S30" value="12.486628784762996" />
+      <entry key="S60" value="13.652024204650044" />
+      <entry key="M2" value="14.301475770279922" />
+      <entry key="M5" value="15.150760667562317" />
+      <entry key="M10" value="25.08011325197764" />
+      <entry key="M15" value="48.33646187814426" />
+      <entry key="M30" value="147.07846655723853" />
+      <entry key="H1" value="347.9700942169879" />
+      <entry key="H2" value="714.6888057293569" />
+      <entry key="H4" value="1246.7041898036396" />
+      <entry key="D1" value="2323.6503065223787" />
+      <entry key="W1" value="2629.0073912266816" />
+    </decayedCancelled>
+    <decayedSelected>
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="2.103300097483032E-155" />
+      <entry key="S10" value="4.586174983014746E-78" />
+      <entry key="S30" value="1.6614357084949615E-26" />
+      <entry key="S60" value="1.2889669162499527E-13" />
+      <entry key="M2" value="3.590320726921455E-7" />
+      <entry key="M5" value="0.0026833044360476304" />
+      <entry key="M10" value="0.05847082906285353" />
+      <entry key="M15" value="0.18339071682782893" />
+      <entry key="M30" value="0.9238032358060285" />
+      <entry key="H1" value="5.466004327953764" />
+      <entry key="H2" value="23.869205012892305" />
+      <entry key="H4" value="60.29414778355533" />
+      <entry key="D1" value="143.32558821152293" />
+      <entry key="W1" value="167.54746682886008" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="0.970064747327117" />
+      <entry key="MS500" value="2.143604768048634" />
+      <entry key="S2" value="4.408224122862227" />
+      <entry key="S5" value="6.656042266266662" />
+      <entry key="S10" value="9.181858808989151" />
+      <entry key="S30" value="12.484065371283833" />
+      <entry key="S60" value="13.650587271049435" />
+      <entry key="M2" value="14.30071425186571" />
+      <entry key="M5" value="15.15311206216191" />
+      <entry key="M10" value="25.138212108801792" />
+      <entry key="M15" value="48.51922926389105" />
+      <entry key="M30" value="148.00086964821563" />
+      <entry key="H1" value="353.43303230575617" />
+      <entry key="H2" value="738.5520746104788" />
+      <entry key="H4" value="1306.9909517052565" />
+      <entry key="D1" value="2466.9729534042444" />
+      <entry key="W1" value="2796.554365918332" />
+    </decayedShown>
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 8,
+  &quot;fromUser&quot;: false
+}</component>
+  <component name="ProjectId" id="3MN0hW9SoohAcRUTplnA39QRMsQ" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "codeWithMe.voiceChat.enabledByDefault": "false",
+    "git-widget-placeholder": "feat/enroll-tenants",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "/Users/salajandan/maintenance-distributed-system",
+    "nodejs_package_manager_path": "npm",
+    "ts.external.directory.path": "/Applications/IntelliJ IDEA.app/Contents/plugins/javascript-plugin/jsLanguageServicesImpl/external"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="com.maintenance.tenant.service" />
+      <recent name="com.maintenance.tenant.repository" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Spring Boot.TenantServiceApplication">
+    <configuration name="AuthServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="auth-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.maintenance.auth.AuthServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="TenantServiceApplication" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot" nameIsGenerated="true">
+      <module name="tenant-service" />
+      <option name="SPRING_BOOT_MAIN_CLASS" value="com.maintenance.tenant.TenantServiceApplication" />
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+  </component>
+  <component name="SharedIndexes">
+    <attachedChunks>
+      <set>
+        <option value="bundled-jdk-30f59d01ecdd-2df11533d9fe-intellij.indexing.shared.core-IU-262.11879.100" />
+        <option value="bundled-js-predefined-d6986cc7102b-4abd2a77f808-JavaScript-IU-262.11879.100" />
+      </set>
+    </attachedChunks>
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="7627712e-cd0a-43ff-85f4-cb280c1c1cb6" name="Changes" comment="" />
+      <created>1795175837061</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1795175837061</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+</project>

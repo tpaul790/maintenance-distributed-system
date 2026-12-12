@@ -30,11 +30,19 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({
             DuplicateApartmentException.class,
             DuplicateEntranceException.class,
-            EntranceNotEmptyException.class
+            EntranceNotEmptyException.class,
+            ApartmentOccupiedException.class,
+            TenantEmailConflictException.class
     })
     ResponseEntity<Map<String, Object>> conflict(RuntimeException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(Map.of("status", 409, "error", "Conflict", "message", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AuthServiceUnavailableException.class)
+    ResponseEntity<Map<String, Object>> authUnavailable(AuthServiceUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                .body(Map.of("status", 502, "error", "Bad Gateway", "message", ex.getMessage()));
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
