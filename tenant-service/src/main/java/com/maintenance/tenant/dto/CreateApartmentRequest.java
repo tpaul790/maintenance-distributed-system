@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public record CreateApartmentRequest(
         @NotNull UUID entranceId,
-        @NotBlank @Size(min = 3, max = 3) String number,
+        @NotBlank @Size(min = 1, max = 3) String number,
         @NotNull @Positive Double usableArea,
         @NotNull @PositiveOrZero Integer occupants
 ) {
